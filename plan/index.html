@@ -3,7 +3,7 @@
 <head><meta name="robots" content="noindex, nofollow">
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>개별화교육계획(IEP) 초안 도우미 v4.99</title>
+<title>개별화교육계획(IEP) 초안 도우미 v4.100</title>
 <style>
 /* v4.75 팔레트 「칠판과 이름표」 — 시안 v1의 토큰 그대로 */
 :root{
@@ -134,6 +134,10 @@ table.plan.wk .wk-head th{padding:0; background:var(--bg); white-space:normal;}
 .wk-tog[aria-expanded="true"]{color:var(--accent);}
 .wk-tog:hover{background:var(--accent-soft);}
 .wk-tog:focus-visible{outline:3px solid var(--accent); outline-offset:-3px;}
+/* v4.100 다른 후보 보기(5단계) */
+.alt-b{display:block; margin-top:6px; padding:5px 8px; min-height:32px; border:1.5px solid var(--line); border-radius:8px; background:#fff; font:inherit; font-size:14px; font-weight:700; line-height:1.3; color:var(--accent); cursor:pointer; white-space:nowrap;}
+.alt-b:hover, .alt-b[aria-expanded="true"]{border-color:var(--accent); background:var(--accent-soft);} .alt-b:focus-visible, .alt .chip:focus-visible, .alt .ev-pvb:focus-visible, .alt summary:focus-visible{outline:3px solid var(--accent); outline-offset:2px;}
+table.plan tr.alt-row>td{background:var(--bg); white-space:normal;} .alt .ev-note{margin:0 0 4px;} .alt .ev-pv{max-height:300px; overflow:auto; padding:3px;} .alt .ev-picks{margin:0 0 10px;} .alt .ev-pvb{font-size:15px; color:var(--ink);} .alt .ev-pvb b{min-width:64px; font-size:14px; color:var(--sub);} .alt .alt-go{max-height:none;} @media (max-width:640px){ .alt-go .ev-pvb{display:block;} .alt-go .ev-pvb b{display:block;} } .alt details{margin-top:8px;} .alt summary{cursor:pointer; font-size:14px; font-weight:700; color:var(--accent);}
 table.plan td[contenteditable]:focus{outline:2px solid var(--accent-soft);}
 .editable-note{font-size:14px; color:var(--sub); margin-top:6px;}
 /* buttons */
@@ -256,7 +260,7 @@ table.ev-scale th{width:44px; text-align:center;} table.ev-scale td:nth-child(2)
 <body>
 <div class="wrap">
   <header class="app no-print">
-    <h1>개별화교육계획(IEP) 초안 도우미</h1><span class="ver">v4.99</span>
+    <h1>개별화교육계획(IEP) 초안 도우미</h1><span class="ver">v4.100</span>
     <button class="help-btn" id="help-btn" onclick="openHelp()">도움말</button>
   </header>
   <!-- v4.75 도움말 창: 화면에 흩어져 있던 긴 안내를 모았다. 닫기 — 단추·Esc·바깥 누르기 -->
@@ -394,7 +398,7 @@ table.ev-scale th{width:44px; text-align:center;} table.ev-scale td:nth-child(2)
   <!-- STEP 5 : 단기·주별 -->
   <section class="card view" id="view-5" style="display:none">
     <h2>단기목표와 주별 계획</h2>
-    <p class="hint">노란 칸은 눌러서 바로 고칠 수 있습니다.</p>
+    <p class="hint">노란 칸은 눌러서 바로 고칠 수 있습니다. 「다른 후보」를 누르면 그 칸만 다른 예시로 바꿉니다.</p>
     <label id="s5-dig-wrap" style="display:none;margin:6px 0 10px;font-size:16px"><input type="checkbox" id="s5-dig" onchange="setDigOn(this.checked)"> 📱 주별 계획에 디지털 자료 붙이기 <span style="color:var(--sub);font-size:14px">— 켜거나 끄면 직접 고친 칸이 처음 상태로 돌아갑니다</span></label>
     <div id="s5-body"></div>
     <p class="editable-note">📚 표시는 활동은행에서 온 활동입니다.</p>
@@ -1621,6 +1625,92 @@ function genWeekly(plan,sem,seed){
   return rows;
 }
 function esc0(t){return (t||"").replace(/[<>&]/g,"");}
+function semAuto(d,g){ // 앱이 처음 넣는 단기목표 [1학기, 2학기]
+  const lv=g.level===null?3:g.level, bank=ACT[stripCode(d.code)]||{};
+  /* v3.1: 단기목표는 촉진 수준이 아니라 활동 내용의 단계로 세분화
+     (1학기=중간 단계 내용 + 한 단계 낮은 촉진, 2학기=성취기준 수준 내용 + 선택한 촉진) */
+  if(bank.g1&&bank.g2)return [`${LEVELS[Math.max(0,lv-1)].cond} ${bank.g1}.`,`${LEVELS[lv].cond} ${bank.g2}.`];
+  return [goalSentence(d.text,Math.max(0,lv-2)),g.text||goalSentence(d.text,lv)]; // 은행에 없는 성취기준은 기존 방식(촉진 수준 분할) 폴백
+}
+/* ================= v4.100 다른 후보 보기(5단계) =================
+   단기목표 = 이미 있는 문장(활동은행의 g1·g2, 성취기준) × 도움 표현(LEVELS). 주별 활동 = 같은 성취기준의 활동은행 문장 그대로. 새 문장을 만들지 않는다.
+   누르기 전에는 계획이 앞 판과 같다. ALT = 열린 자리 하나: {code,s,lv} 또는 {s,i,j,prev,open} */
+let ALT=null;
+function altBodies(d){ // [꼬리표, 내용] — 쉬운 것부터, 같은 글은 한 번만
+  const b=ACT[stripCode(d.code)]||{}, out=[], add=(tag,t)=>{ t=(t||"").trim().replace(/\.$/,""); if(t&&!out.some(x=>chkNorm(x[1])===chkNorm(t)))out.push([tag,t]); };
+  if(b.g1&&b.g2){add("앞 단계",b.g1); add("도달 단계",b.g2);} add("성취기준",d.text); return out;
+}
+function altTop(g){const L=chkLevel(g.text); return L>=0?L:g.level==null?LEVELS.length-1:g.level;} // 장기목표보다 도움을 덜 받는 후보는 내지 않는다(앞뒤 맞음 점검과 같은 기준)
+function altGoals(d,s,lv){ // 그 도움 표현의 후보. 장기목표와 똑같은 1학기 글, 두 학기가 똑같아지는 글은 뺀다
+  const g=state.goals[d.code], cur=chkNorm(g["sem"+s]), lg=chkNorm(g.text), oth=chkNorm(g["sem"+(s==="1"?"2":"1")]);
+  return altBodies(d).map(([tag,b])=>({tag,t:`${LEVELS[lv].cond} ${b}.`})).filter(x=>{const n=chkNorm(x.t); return n===cur||!((s==="1"&&lv>0&&n===lg)||(semMode()==="year"&&n===oth&&n!==lg));});
+}
+function altHas(d,s){const g=state.goals[d.code], cur=chkNorm(g["sem"+s]); return LEVELS.slice(0,altTop(g)+1).some((l,i)=>altGoals(d,s,i).some(x=>chkNorm(x.t)!==cur));} // 지금 글 말고 고를 것이 있을 때만 단추를 보인다
+function altOwn(d,s){ // 교사가 직접 고친 글인가(후보에도, 앱이 넣는 글에도 없는 글)
+  const g=state.goals[d.code], n=chkNorm(g["sem"+s]); if(!n)return false;
+  return !semAuto(d,g).some(t=>chkNorm(t)===n)&&!altBodies(d).some(([,b])=>LEVELS.some(l=>chkNorm(l.cond+b)===n));
+}
+function altLines(r){ // 그 주의 활동 가운데 고른 성취기준의 활동은행에서 온 줄 [{j,pre,t,code}]
+  const sel=state.selected.map(d=>stripCode(d.code)), out=[];
+  (r.act||"").split("\n").forEach((x,j)=>{ const m=/^(지난 학기 복습: )?(.*)$/.exec(x.trim()), cs=m[2]&&chkActCodes(m[2]), code=cs&&sel.find(c=>cs.has(c)); if(code)out.push({j,pre:m[1]||"",t:m[2],code}); });
+  return out;
+}
+function altActs(s,r,ln){ // 그 줄을 바꿀 활동 {now:이 학기 수준, easy, hard}. n = 보이는 계획에 나온 횟수
+  const acts=ACT[ln.code].acts, fl=startFloor(ln.code), rem=acts.slice(fl);
+  const pool=new Set((ln.pre?actSlice(fl>0?acts.slice(0,fl):acts,"1"):actSlice(rem.length?rem:acts,s)).map(a=>a.t)), first=acts.findIndex(a=>pool.has(a.t));
+  const cnt={}, sems=semMode()==="year"?["1","2"]:[s], here=altLines(r).map(x=>x.t), o={now:[],easy:[],hard:[]}, seen=new Set();
+  sems.forEach(q=>(state.weekly[q]||[]).forEach(w=>altLines(w).forEach(x=>cnt[x.t]=(cnt[x.t]||0)+1)));
+  acts.forEach((a,i)=>{ if(here.includes(a.t)||seen.has(a.t))return; seen.add(a.t); (pool.has(a.t)?o.now:i<first?o.easy:o.hard).push({t:a.t,n:cnt[a.t]||0}); });
+  const pv=(ALT.prev||{})[ln.j]; Object.values(o).forEach(L=>L.sort((a,b)=>(b.t===pv)-(a.t===pv)||a.n-b.n)); // 처음 있던 것 → 안 나온 것 → 나온 것, 그 안에서는 쉬운 것부터
+  return o;
+}
+function altDig(r,was){ // 디지털 자료 줄(▸)을 바꾼 활동에 맞춘다. 교사가 그 줄을 고쳤으면 그대로 둔다
+  const L=r.act.split("\n"), line=ids=>"▸ "+[...new Set(ids.map(id=>DIG.contents[id].s))].join(" · "), at=L.findIndex(x=>x.trim().startsWith("▸ "));
+  if(!state.digOn||(at>=0&&(!was.length||L[at].trim()!==line(was))))return;
+  const ids=[]; altLines(r).filter(x=>!x.pre).forEach(x=>{ const b=digOfAct(x.code,x.t), c=b?digFor(x.code,b):[]; const id=c.find(y=>was.includes(y))||c[0]; if(id&&!ids.includes(id)&&ids.length<2)ids.push(id); });
+  if(at>=0)L.splice(at,1); if(ids.length){L.splice(at>=0?at:L.length,0,line(ids)); r.dig=ids;} else delete r.dig;
+  r.act=L.join("\n");
+}
+const altBtn=()=>ALT&&$("#s5-body").querySelector(ALT.code?`[data-altg="${CSS.escape(ALT.code+","+ALT.s)}"]`:`[data-altw="${ALT.s},${ALT.i}"]`);
+function altHtml(){
+  const pick=(a,tag,t,on)=>`<button type="button" class="ev-pvb${on?" sel":""}" ${a}${on==null?"":` aria-pressed="${on}"`}><b>${esc(tag)}</b><span>${esc(t)}</span></button>`;
+  if(ALT.code){
+    const d=state.selected.find(x=>x.code===ALT.code), g=state.goals[d.code], top=altTop(g), L=altGoals(d,ALT.s,ALT.lv), cur=chkNorm(g["sem"+ALT.s]);
+    return `<div class="ev-note">도움 정도</div><div class="chips" role="group" aria-label="도움 정도" style="margin:0 0 10px">${LEVELS.slice(0,top+1).map((l,i)=>`<button type="button" class="chip${i===ALT.lv?" sel":""}" data-altlv="${i}" aria-pressed="${i===ALT.lv}">${esc(l.tag.split(" · ")[1])}</button>`).join("")}</div>
+      <div class="ev-note">누르면 ${ALT.s}학기 단기목표가 바뀝니다. 넣은 뒤 고쳐 쓸 수 있습니다.</div><div class="ev-pv alt-go" role="group" aria-label="단기목표 후보">${L.map((x,i)=>pick(`data-altgo="${i}"`,x.tag,x.t,chkNorm(x.t)===cur)).join("")||`<div class="ev-note">이 도움 정도에는 다른 후보가 없습니다.</div>`}</div>`;
+  }
+  const r=state.weekly[ALT.s][ALT.i], lines=altLines(r); if(!lines.length)return `<div class="ev-note">이 주에는 활동은행에서 온 활동이 없습니다. 칸을 눌러 직접 고쳐 주세요.</div>`;
+  const ln=lines.find(x=>x.j===ALT.j)||lines[0]; ALT.j=ln.j; const A=altActs(ALT.s,r,ln), pv=(ALT.prev||{})[ln.j];
+  const list=(k)=>A[k].map((x,i)=>pick(`data-altac="${k},${i}"`,x.t===pv?"처음 활동":x.n?`${x.n}번 나옴`:"새 활동",x.t)).join("");
+  const more=(k,t)=>A[k].length?`<details data-altmore="${k}"${(ALT.open||[]).includes(k)?" open":""}><summary>${t} ${A[k].length}개${A[k].some(x=>!x.n)?` (계획에 안 나온 것 ${A[k].filter(x=>!x.n).length}개)`:""}</summary><div class="ev-pv">${list(k)}</div></details>`:"";
+  return `<div class="ev-note">${lines.length>1?"바꿀 활동을 고르세요.":"바꿀 활동"}</div><div class="ev-picks" role="group" aria-label="바꿀 활동">${lines.map(x=>`<button type="button" class="chip${x===ln?" sel":""}" data-altln="${x.j}" aria-pressed="${x===ln}">${esc(x.t)}</button>`).join("")}</div>
+    <div class="ev-note">같은 성취기준의 활동 — 누르면 위의 활동 하나만 바뀝니다.</div>${A.now.length?`<div class="ev-pv" role="group" aria-label="활동 후보">${list("now")}</div>`:""}${more("easy","더 쉬운 활동")}${more("hard","더 어려운 활동")}`;
+}
+function altDraw(){ // 열린 자리만 다시 그린다 — 고치던 칸과 접어 둔 달은 그대로
+  const box=$("#s5-body"), b=altBtn(), old=box.querySelector(".alt-row"); box.querySelectorAll(".alt-b").forEach(x=>x.setAttribute("aria-expanded",String(x===b)));
+  if(!b){ if(old)old.remove(); return; }
+  const tr=b.closest("tr"), after=ALT.code?tr.nextElementSibling:tr; let row=old;
+  if(!row||row.previousElementSibling!==after){ if(old)old.remove(); row=document.createElement("tr"); row.className="alt-row no-print"; row.innerHTML=`<td colspan="${ALT.code?2:3}"><div class="alt"></div></td>`; after.after(row); }
+  row.querySelector(".alt").innerHTML=altHtml();
+}
+function altClick(e){
+  const t=e.target.closest("button,summary"); if(!t)return; const x=t.dataset, box=$("#s5-body"), foc=q=>{const f=box.querySelector(".alt "+q); if(f)f.focus({preventScroll:true});};
+  if(x.altg||x.altw){ if(t.getAttribute("aria-expanded")==="true"){ALT=null; altDraw(); return;}
+    if(x.altg){ const k=x.altg.lastIndexOf(","), code=x.altg.slice(0,k), s=x.altg.slice(k+1), g=state.goals[code], top=altTop(g), L=chkLevel(g["sem"+s]); ALT={code,s,lv:Math.min(top,L>=0?L:s==="1"?Math.max(0,top-1):top)}; }
+    else { const [s,i]=x.altw.split(","); ALT={s,i:+i,j:-1,prev:{},open:[]}; }
+    altDraw(); return; }
+  if(!ALT)return;
+  if(x.altlv!=null){ ALT.lv=+x.altlv; altDraw(); foc(`[data-altlv="${x.altlv}"]`); return; }
+  if(x.altgo!=null){ const d=state.selected.find(y=>y.code===ALT.code), g=state.goals[d.code], f="sem"+ALT.s, n=altGoals(d,ALT.s,ALT.lv)[+x.altgo].t;
+    if(chkNorm(g[f])===chkNorm(n))return; if(altOwn(d,ALT.s)&&!confirm("직접 고친 단기목표가 있습니다. 이 후보로 바꿀까요?"))return;
+    g[f]=n; const au=semAuto(d,g); g.autoSem=g.sem1===au[0]&&g.sem2===au[1]; // 처음 글로 되돌리면 4단계를 고칠 때 다시 따라간다
+    const tr=altBtn().closest("tr"); tr.querySelector("td").textContent=n; tr.nextElementSibling.firstElementChild.innerHTML=lintHTML(n); altDraw(); foc(".ev-pvb.sel"); toast("단기목표를 바꿨어요"); return; }
+  if(x.altln!=null){ ALT.j=+x.altln; ALT.open=[]; altDraw(); foc(`[data-altln="${x.altln}"]`); return; }
+  if(t.tagName==="SUMMARY"&&t.parentElement.dataset.altmore){ const k=t.parentElement.dataset.altmore; ALT.open=t.parentElement.open?ALT.open.filter(y=>y!==k):[...ALT.open,k]; return; } // 누르는 순간의 open은 바뀌기 전 값
+  if(x.altac){ const [k,i]=x.altac.split(","), r=state.weekly[ALT.s][ALT.i], ln=altLines(r).find(y=>y.j===ALT.j); if(!ln)return altDraw();
+    const n=altActs(ALT.s,r,ln)[k][+i].t, L=r.act.split("\n"); L[ln.j]=ln.pre+n; r.act=L.join("\n"); if(!(ln.j in ALT.prev))ALT.prev[ln.j]=ln.t; altDig(r,r.dig||[]);
+    box.querySelector(`td[data-ws="${ALT.s}"][data-i="${ALT.i}"]`).innerHTML=(r.bank?"📚 ":"")+esc(r.act).replace(/\n/g,"<br>"); altDraw(); foc(`[data-altln="${ALT.j}"]`); toast("활동을 바꿨어요"); }
+}
 function buildS5(){
   /* 성취기준 선택 또는 학기 기간이 바뀌었으면 주별 계획 재생성 (수동 수정 보존은 동일 조건일 때만) */
   const codesNow=state.selected.map(d=>stripCode(d.code)).join(",")+"|"+$("#f-semstart").value+"~"+$("#f-semend").value;
@@ -1628,18 +1718,7 @@ function buildS5(){
   state.selected.forEach(d=>{
     const g=state.goals[d.code];
     if(!g.sem1||g.autoSem){ // 자동 생성 (사용자가 이미 수정한 경우 보존)
-      const lv=g.level===null?3:g.level;
-      const bank=ACT[stripCode(d.code)]||{};
-      if(bank.g1&&bank.g2){
-        /* v3.1: 단기목표는 촉진 수준이 아니라 활동 내용의 단계로 세분화
-           (1학기=중간 단계 내용 + 한 단계 낮은 촉진, 2학기=성취기준 수준 내용 + 선택한 촉진) */
-        g.sem1=`${LEVELS[Math.max(0,lv-1)].cond} ${bank.g1}.`;
-        g.sem2=`${LEVELS[lv].cond} ${bank.g2}.`;
-      }else{ // 은행에 없는 성취기준은 기존 방식(촉진 수준 분할) 폴백
-        g.sem1=goalSentence(d.text,Math.max(0,lv-2));
-        g.sem2=g.text||goalSentence(d.text,lv);
-      }
-      g.autoSem=true;
+      [g.sem1,g.sem2]=semAuto(d,g); g.autoSem=true;
     }
   });
   /* v4.7: 출발점(미세단계) 자동 제안 — 평가서/현행수준 기반. 이미 정해졌으면 보존 */
@@ -1676,13 +1755,13 @@ function wkToggleAll(){const o=!wkAllOpen(); document.querySelectorAll("#s5-body
 function weeklyTable(rows,editPrefix,wp){ // 월-주-활동 3열, 월은 rowspan 병합. wp = "계획번호,학기"(완성 화면 — 고친 글을 그 계획에 적는다). 둘 다 없으면 읽기만(양식 미리보기)
   if(editPrefix){ // 고치는 표(5단계): 달마다 tbody — 머리 줄을 눌러 접고 편다. 칸의 data-ws·data-i·contenteditable은 그대로
     if(!WK_OPEN.has(editPrefix+":")){WK_OPEN.add(editPrefix+":"); if(rows.length)WK_OPEN.add(editPrefix+":"+rows[0].m);}
-    let h=`<table class="plan wk"><thead><tr><th class="wk-mcol" style="width:60px">월</th><th style="width:46px">주</th><th>주별 지도 내용·활동 (수정 가능)</th></tr></thead>`;
+    let h=`<table class="plan wk"><thead><tr><th class="wk-mcol" style="width:60px">월</th><th style="width:84px">주</th><th>주별 지도 내용·활동 (수정 가능)</th></tr></thead>`;
     for(let s=0;s<rows.length;){
       let e=s; while(e<rows.length&&rows[e].m===rows[s].m)e++;
       const k=editPrefix+":"+rows[s].m, open=WK_OPEN.has(k);
       h+=`<tbody class="wk-m"><tr class="wk-head"><th colspan="3"><button type="button" class="wk-tog" data-k="${esc(k)}" aria-expanded="${open}">${esc(rows[s].m)} <span>${e-s}주</span></button></th></tr>`;
       for(let i=s;i<e;i++){const r=rows[i];
-        h+=`<tr${open?"":" hidden"}>${i===s?`<td class="wk-mcol" rowspan="${e-s}">${esc(r.m)}</td>`:""}<td>${r.w}</td>`+
+        h+=`<tr${open?"":" hidden"}>${i===s?`<td class="wk-mcol" rowspan="${e-s}">${esc(r.m)}</td>`:""}<td>${r.w}${altLines(r).length?`<button type="button" class="alt-b no-print" data-altw="${editPrefix},${i}" aria-expanded="false" aria-label="${escA(r.m)} ${r.w}주 활동의 다른 후보 보기">다른 후보</button>`:""}</td>`+
            `<td contenteditable data-ws="${editPrefix}" data-i="${i}">${r.bank?"📚 ":""}${esc(r.act).replace(/\n/g,"<br>")}</td></tr>`;}
       h+=`</tbody>`; s=e;
     }
@@ -1698,7 +1777,7 @@ function weeklyTable(rows,editPrefix,wp){ // 월-주-활동 3열, 월은 rowspan
   return h+`</table>`;
 }
 function renderS5(){
-  const box=$("#s5-body"); box.innerHTML="";
+  const box=$("#s5-body"); box.innerHTML=""; ALT=null; box.onclick=altClick;
   const dw=$("#s5-dig-wrap"); // v4.69: 고른 기준에 연결된 콘텐츠가 있을 때만 체크 상자를 보인다
   if(dw){ dw.style.display=state.selected.some(d=>((DIG.links||{})[stripCode(d.code)]||[]).length)?"block":"none"; $("#s5-dig").checked=!!state.digOn; }
   const sm=semMode(); // v3.9: 작성 학기만 상세 표시 (학기별 작성 원칙)
@@ -1706,8 +1785,8 @@ function renderS5(){
     const g=state.goals[d.code];
     const blk=document.createElement("div"); blk.className="goal-block";
     let rows="";
-    if(sm!=="2") rows+=`<tr><th style="width:110px">1학기 단기목표</th><td contenteditable data-f="sem1" data-c="${d.code}">${esc(g.sem1)}</td></tr><tr class="lint-row"><td colspan="2" style="padding:0;border:none">${lintHTML(g.sem1)}</td></tr>`;
-    if(sm!=="1") rows+=`<tr><th style="width:110px">2학기 단기목표</th><td contenteditable data-f="sem2" data-c="${d.code}">${esc(g.sem2)}</td></tr><tr class="lint-row"><td colspan="2" style="padding:0;border:none">${lintHTML(g.sem2)}</td></tr>`;
+    if(sm!=="2") rows+=`<tr><th style="width:110px">1학기 단기목표${altHas(d,"1")?`<button type="button" class="alt-b no-print" data-altg="${escA(d.code)},1" aria-expanded="false" aria-label="${escA(stripCode(d.code))} 1학기 단기목표의 다른 후보 보기">다른 후보 보기</button>`:""}</th><td contenteditable data-f="sem1" data-c="${d.code}">${esc(g.sem1)}</td></tr><tr class="lint-row"><td colspan="2" style="padding:0;border:none">${lintHTML(g.sem1)}</td></tr>`;
+    if(sm!=="1") rows+=`<tr><th style="width:110px">2학기 단기목표${altHas(d,"2")?`<button type="button" class="alt-b no-print" data-altg="${escA(d.code)},2" aria-expanded="false" aria-label="${escA(stripCode(d.code))} 2학기 단기목표의 다른 후보 보기">다른 후보 보기</button>`:""}</th><td contenteditable data-f="sem2" data-c="${d.code}">${esc(g.sem2)}</td></tr><tr class="lint-row"><td colspan="2" style="padding:0;border:none">${lintHTML(g.sem2)}</td></tr>`;
     blk.innerHTML=`<h3><span class="code">[${stripCode(d.code)}]</span> 장기목표${g.inherited?" <span style='font-size:13px;color:var(--good)'>(1학기에서 이어받음)</span>":""}: ${esc(g.text)}</h3>
     <table class="plan">${rows}</table>${startStepUI(d.code)}${digPanel(d.code)}`;
     box.appendChild(blk);
@@ -1722,8 +1801,9 @@ function renderS5(){
   box.querySelectorAll("[contenteditable]").forEach(td=>{
     td.oninput=()=>{
       if(td.dataset.f){const g=state.goals[td.dataset.c]; g[td.dataset.f]=td.textContent; g.autoSem=false;
-        const lr=td.parentElement.nextElementSibling; if(lr&&lr.classList.contains("lint-row"))lr.firstElementChild.innerHTML=lintHTML(td.textContent);}
-      else if(td.dataset.ws){const r=state.weekly[td.dataset.ws][+td.dataset.i]; r.act=td.innerText.replace(/^📚\s*/,"").trim(); r.bank=false;}
+        const lr=td.parentElement.nextElementSibling; if(lr&&lr.classList.contains("lint-row"))lr.firstElementChild.innerHTML=lintHTML(td.textContent);
+        if(ALT&&ALT.code===td.dataset.c&&"sem"+ALT.s===td.dataset.f)altDraw();}
+      else if(td.dataset.ws){const r=state.weekly[td.dataset.ws][+td.dataset.i]; r.act=td.innerText.replace(/^📚\s*/,"").trim(); r.bank=false; if(ALT&&ALT.i===+td.dataset.i&&ALT.s===td.dataset.ws)altDraw();}
     };
   });
   box.querySelectorAll("[data-startstep]").forEach(inp=>{
@@ -3080,7 +3160,7 @@ async function makeMinutes(){
     put(/^특수학급교사의견/,goals);
     if(p.parent)put(/^학부모의견/,p.parent);
     fixTerms(doc,yr,sem,true);
-    dl(await hwpxBlob(zip,doc),`개별화교육지원팀협의록_${fileTag(p)}_${sem}학기_v4.99.hwpx`);
+    dl(await hwpxBlob(zip,doc),`개별화교육지원팀협의록_${fileTag(p)}_${sem}학기_v4.100.hwpx`);
     toast("협의록 hwpx 생성 완료 — 관련서비스·생활지도 등 나머지 칸은 한글에서 확인·수정해 주세요");
   }catch(e){console.error(e);toast("협의록 생성 중 오류: "+e.message);}
 }
@@ -3111,7 +3191,7 @@ async function makeHwpx(mode){
     if(school&&!(await showFillReport(rep,S,SCHOOL_FORM.name))){toast("내려받기를 취소했어요");return;}
     if(school)fixTerms(doc,(p.year.match(/\d{4}/)||["2026"])[0],sem,true); // 제목·표 안의 학년도·학기 표기
     const blob=await hwpxBlob(zip,doc);
-    dl(blob, `${school?"우리학교양식_":""}개별화교육계획_${fileTag(p)}_${$("#h-sem").value}학기_v4.99.hwpx`);
+    dl(blob, `${school?"우리학교양식_":""}개별화교육계획_${fileTag(p)}_${$("#h-sem").value}학기_v4.100.hwpx`);
     toast(school&&rep.manual.length?`hwpx 생성 완료 — 손볼 곳 ${rep.manual.length}건: ${rep.manual.slice(0,3).join(" / ")}${rep.manual.length>3?" 등":""} (한글에서 확인해 주세요)`:"hwpx 생성 완료! 한글에서 열어 확인해 주세요");
   }catch(e){console.error(e);toast("생성 중 오류: "+e.message);}
 }
@@ -3391,7 +3471,7 @@ async function makeEvalHwpx(src){ // src(v4.79): 올린 계획서로 평가가 �
     });
     if(!filled&&!etc){toast("성취 수준을 먼저 평가해 주세요 (평어가 없습니다)");return;}
     evalFit(doc,t1); // v4.91: 마지막 행의 높이를 쪽에 남는 자리에 맞춘다
-    dl(await hwpxBlob(zip,doc), `개별화교육평가서_${fileTag(p)}_${sem}학기_v4.99.hwpx`);
+    dl(await hwpxBlob(zip,doc), `개별화교육평가서_${fileTag(p)}_${sem}학기_v4.100.hwpx`);
     toast(`평가서 생성 완료 (${filled}개 영역${etc?" · "+evEtcName(sem):""}) — 한글에서 열어 확인해 주세요`);
   }catch(e){console.error(e);toast("생성 중 오류: "+e.message);}
 }
@@ -3788,7 +3868,7 @@ async function evalMarkMake(){
     if(!want.size){toast("이 양식은 평가 칸을 찾지 못했어요");return;}
     want.forEach((v,key)=>{ const [t,c,r]=key.split(",").map(Number), tb=tblOf(doc,t); if(cellText(tb,c,r)!==v)setCell(doc,tb,c,r,v); }); // 글이 같은 칸은 쓰지 않는다(그 밖의 칸은 건드리지 않는다)
     if([...want].some(([key,v])=>{const [t,c,r]=key.split(",").map(Number); return cellText(tblOf(doc,t),c,r)!==v;})){toast("이 양식의 평가 칸에는 표시를 쓸 수 없어요");return;} // 되읽어 확인
-    dl(await hwpxBlob(zip,doc),`개별화교육계획_평가표시_${tag}_${sem}학기_v4.99.hwpx`);
+    dl(await hwpxBlob(zip,doc),`개별화교육계획_평가표시_${tag}_${sem}학기_v4.100.hwpx`);
     toast("○ 표시한 계획서를 만들었어요 — 한글에서 열어 확인해 주세요");
   }catch(e){ console.error(e); toast("만드는 중 오류: "+e.message); }
 }
