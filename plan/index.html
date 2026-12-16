@@ -3,7 +3,7 @@
 <head><meta name="robots" content="noindex, nofollow">
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>개별화교육계획(IEP) 초안 도우미 v4.98</title>
+<title>개별화교육계획(IEP) 초안 도우미 v4.99</title>
 <style>
 /* v4.75 팔레트 「칠판과 이름표」 — 시안 v1의 토큰 그대로 */
 :root{
@@ -212,7 +212,7 @@ table.ev caption, table.ev-scale caption{caption-side:top; text-align:left; font
 .ev-chips{display:flex; flex-wrap:wrap; gap:5px;} .ev-pop .chip{font-size:var(--fs-xs); padding:5px 11px;}
 .ev-txt{min-height:58px; padding:8px 10px; border:1px solid #efe6b8; border-radius:10px; background:#fffdf0; white-space:pre-wrap;}
 .ev-txt:empty{background:#fafbfa; border-style:dashed; border-color:var(--line);} .ev-txt:empty::before{content:attr(data-ph); color:var(--sub);}
-.ev-txt.unsure{border-color:var(--chalk); box-shadow:inset 4px 0 0 var(--chalk);}
+td[data-evtext]{white-space:pre-wrap;} @media (max-width:640px){ .pe-say, .pe-say tbody, .pe-say tr, .pe-say th, .pe-say td{display:block; width:auto!important;} .pe-say td:empty:not([data-evtext]){display:none;} #eval-body .ev-lv{flex-wrap:wrap;} } /* v4.99: 좁은 화면에서는 평어 칸을 위아래로 쌓는다 */ .ev-txt.unsure{border-color:var(--chalk); box-shadow:inset 4px 0 0 var(--chalk);}
 .ev-note{font-size:var(--fs-xs); color:var(--sub); margin-top:4px;}
 /* v4.86: 수준별 문장 미리 보기 — 아직 글이 없는 행에만 */
 .ev-etc{margin-top:16px;} .ev-etc textarea{min-height:120px;} .ev-bank{margin-top:8px;} .chip.act-edit{border-style:dashed; color:var(--accent);} .act-it{border:1.5px solid var(--line); border-radius:12px; padding:10px 12px 12px; margin:0 0 12px;} .act-it legend{font-size:var(--fs-xs); font-weight:700; color:var(--sub); padding:0 6px;} .act-h{display:flex; gap:6px; align-items:center; margin-bottom:8px;} .act-h input{flex:1; min-width:0;} .act-h .btn{padding:7px 11px; font-size:var(--fs-s);} .act-it input, .act-it textarea{font:inherit; font-size:var(--fs-s); border:1.5px solid var(--line); border-radius:10px; padding:8px 10px; color:var(--ink); background:#fff;} .act-it textarea{width:100%; line-height:1.5; resize:vertical;} .act-it input:focus-visible, .act-it textarea:focus-visible{outline:3px solid var(--accent); outline-offset:1px;} .ev-bank .chips{margin:6px 0;} .ev-bank .ev-pvb.sel{background:var(--accent-soft,#eef2ff); color:var(--ink);}
@@ -256,7 +256,7 @@ table.ev-scale th{width:44px; text-align:center;} table.ev-scale td:nth-child(2)
 <body>
 <div class="wrap">
   <header class="app no-print">
-    <h1>개별화교육계획(IEP) 초안 도우미</h1><span class="ver">v4.98</span>
+    <h1>개별화교육계획(IEP) 초안 도우미</h1><span class="ver">v4.99</span>
     <button class="help-btn" id="help-btn" onclick="openHelp()">도움말</button>
   </header>
   <!-- v4.75 도움말 창: 화면에 흩어져 있던 긴 안내를 모았다. 닫기 — 단추·Esc·바깥 누르기 -->
@@ -286,7 +286,7 @@ table.ev-scale th{width:44px; text-align:center;} table.ev-scale td:nth-child(2)
     <details class="hstep" id="help-s5" name="hstep"><summary>5단계 · 단기·주별</summary><ul><li>단기목표는 촉진 수준이 아니라 활동 내용의 단계로 나눕니다(1학기 = 중간 단계 → 2학기 = 성취기준 수준).</li><li>주별 활동은 성취기준별 활동은행에서 자동으로 놓습니다. 📚 표시가 활동은행에서 온 활동이고, 그 밖은 일반 문구입니다.</li><li>노란 칸은 눌러서 바로 고칠 수 있고, 고친 내용은 완성 화면과 hwpx에 그대로 들어갑니다.</li><li>주 수는 학교 양식의 월별 행 수에 맞춰집니다.</li><li>「디지털 자료 붙이기」를 켜거나 끄면 주별 계획을 다시 만들어, 직접 고친 칸이 처음 상태로 돌아갑니다.</li></ul></details>
     <details class="hstep" id="help-s6" name="hstep"><summary>6단계 · 교육방법·평가</summary><ul><li>국어·수학은 목표마다 평가방법을 정합니다. 영역과 교육과정에 맞춰 추천으로 골라 두니(예: 듣기·말하기는 관찰평가·구술평가), 눌러서 바꾸면 됩니다. 학교 양식의 「평가방법」 칸, 완성 요약, 나이스 복사에 들어갑니다. 양식에서는 같은 영역의 목표가 한 칸에 모입니다. 칸이 좁아 셋부터는 「관찰·구술」처럼 줄여 적습니다.</li><li>앞서 완성한 계획은 「관찰평가·수행평가」 그대로 둡니다. 완성 화면의 「학교 양식 만들기」에서 추천으로 바꿀 수 있습니다.</li><li>예시에서 골라 체크하거나 직접 씁니다. 교과 단위로 한 번만 정하면 같은 교과의 다른 영역 계획에도 함께 쓰입니다.</li><li>정한 내용은 요약 표·나이스 복사·학교 양식 hwpx에 그대로 들어갑니다. 양식에 칸이 여러 개면 같은 내용이 들어갑니다.</li><li>1단계에서 올린 학교 양식에 이미 적힌 문구가 있으면 그 문구가 먼저 들어옵니다.</li></ul></details>
     <details class="hstep" id="help-s7" name="hstep"><summary>7단계 · 완성</summary><ul><li>주별 지도 계획 표의 칸은 눌러서 바로 고칠 수 있고, 고친 글은 저장되어 한글 파일과 나이스 복사에도 들어갑니다.</li><li>「앞뒤 맞음 점검」은 현행수준·목표·주별 계획·평가가 서로 맞는지 정해진 규칙으로 살펴봅니다(빈 목표, 장기목표와 똑같은 단기목표, 주별 계획에 나오지 않는 목표, 평가하는 주가 없는 학기, 평가방법이 없는 목표 등). 6단계에도 같은 단추가 있어, 교과를 완성하기 전에 누르면 앞 단계로 돌아가 고칠 수 있습니다. 결과는 화면에만 보이고 파일에는 들어가지 않습니다.</li><li>초안을 확인하고 필요하면 교과를 더합니다. 「나이스 입력용 복사」는 나이스 입력 순서에 맞춘 글을 복사합니다.</li><li>「학생 정보 보완」(선택)에 적은 내용은 요약·나이스 복사·협의록에 쓰입니다.</li><li>학교 양식: 양식은 국어·수학·생활(그 외) 칸으로 되어 있어 해당 교과 계획이 자동으로 들어갑니다. 학기용 문서이므로 학기를 고릅니다. 만든 뒤에는 한글에서 열어 꼭 확인하고 고쳐 주세요.</li><li>개별화 평가: 목표마다 1·2·3 단추를 누르면 수준에 맞는 평어(평가 문장)가 만들어지고, 누르면 표현을 고르는 창이 뜹니다. 평어는 눌러서 고칠 수 있고, 영역별로 묶여 평가서(hwpx)에 들어갑니다.</li><li>평가 결과(수준·평어)는 작업과 함께 저장되어 다음 학기 계획의 근거로 쓸 수 있습니다.</li></ul></details>
-    <details class="hstep" id="help-eval" name="hstep"><summary>개별화 평가</summary><ul><li>학생 카드의 「📝 개별화 평가」로 엽니다. 학교에서 쓴 개별화교육계획 파일을 「📄 계획서 올리기」로 올리면 국어·수학 목표가 표로 나옵니다. 생활 영역과 그 밖의 교과는 평가하지 않습니다.</li><li>1학기와 2학기 표가 함께 있는 파일은 「평가 학기」를 바꾸면 그 학기 목표가 보입니다.</li><li>목표마다 「수행 정도」 1·2·3 가운데 하나를 누르면 평가서 문장이 만들어지고, 바로 아래 작은 창에서 표현(스스로 · 언어적 촉진을 통해 · 교사와 함께 등)을 바꿀 수 있습니다. 고른 표현은 다음 목표에도 이어집니다. 아직 수준을 정하지 않은 목표에는 수준별로 들어갈 문장이 미리 보이고, 그 문장을 눌러도 수준이 정해집니다.</li><li>아랫줄 「성취 정도」에서 상 · 중 · 하를 고르면 도움 표현과 함께 문장이 만들어집니다(예: 언어적 촉진을 통해 낱말을 읽는 활동을 대체로 수행함). 공통 교육과정 성취기준으로 배우는 학생에게 쓰기 좋습니다. 고르지 않으면 도움 표현만으로 문장을 만듭니다. 고른 정도에 맞는 피드백 예시도 나오니, 누른 뒤 학생에 맞게 고쳐 주세요. 성취 정도는 문장에만 쓰이고 계획서의 ○ 표시는 1·2·3 수준을 따릅니다.</li><li>표 아래 글 칸(1학기 「찾아가는 체험활동」, 2학기 「행동발달 종합의견」)에 쓴 글은 평가서 마지막 줄과 나이스 복사에 들어갑니다. 교과 글이 영역마다 두 줄 안쪽이면 18줄쯤까지 한 쪽에 들어갑니다(교과 글이 길면 그만큼 줄어듭니다). 평가서에는 줄 끝마다 마침표를 붙여 넣습니다(화면의 글은 그대로) — 글 칸 아래에 어림한 줄 수가 보이고, 넘으면 알려 줍니다. 평가서에서는 줄마다 양식의 글머리표(▪)가 붙으므로 줄 머리의 「■」는 떼고 넣습니다(나이스 복사 글에는 그대로 남습니다). 2학기에는 글 칸 아래에서 예시 문구를 영역별로 골라 넣을 수 있습니다 — 넣은 뒤 학생에 맞게 고쳐 주세요.</li><li>글 칸 아래 「체험활동 목록 만들기」에서 그 학기의 활동과 참여 모습 문장을 한 번 넣어 둡니다(1학기·2학기 목록은 따로입니다). 그 뒤로는 그 교실의 어느 학생에게서나 활동을 누르고 문장을 눌러 「■ 활동 이름: 문장」 줄로 넣을 수 있습니다. 목록은 교실에 잠겨 저장되고 전체 백업에도 들어갑니다. 목록을 고쳐도 이미 넣은 글은 바뀌지 않습니다.</li><li>「＋ 교육내용에서 고르기」를 열면 계획서의 월별 교육내용이 나옵니다. 누른 줄은 고른 수준에 맞는 문장으로 바뀌어 그 영역의 글 끝에 붙습니다.</li><li>영역이 나뉘지 않은 계획서는 목표마다 「평가서 영역」을 골라 주면 평가서의 그 칸에 들어갑니다. 고르지 않으면 복사용 글에만 들어갑니다.</li><li>문장은 눌러서 고칠 수 있습니다. 고친 뒤 수준이나 표현을 바꾸면 덮어쓰기 전에 묻습니다. 노란 표시가 있는 칸은 문장 끝을 알아보지 못한 것이니 다듬어 주세요.</li><li>올린 파일에 인적사항이 보이면 저장하기 전에 묻습니다. 「이번에만 쓰기」를 골라도 읽은 목표와 평가는 저장됩니다.</li><li>「⬇ 평가서 내려받기」는 평가서 양식의 국어·수학 칸을 채웁니다. 이름 칸에는 닉네임이 들어가니 한글에서 실제 이름으로 고쳐 주세요. 2학기 평가서는 마지막 줄이 「행동발달 종합의견」으로 나옵니다.</li><li>「⬇ ○ 표시한 계획서 내려받기」는 올린 계획서의 평가 칸에 고른 수준을 ○로 표시한 사본을 줍니다. 다른 칸은 그대로입니다. 파일을 보관하지 않은 학생은 같은 계획서를 다시 올리면 앞서 고른 수준과 문장이 이어집니다.</li><li>앱에서 계획을 만든 학생은 완성 화면의 「📝 개별화 평가」에서 그 계획으로 평가합니다. 두 화면은 아래쪽 링크로 오갑니다.</li></ul></details>
+    <details class="hstep" id="help-eval" name="hstep"><summary>개별화 평가</summary><ul><li>학생 카드의 「📝 개별화 평가」로 엽니다. 학교에서 쓴 개별화교육계획 파일을 「📄 계획서 올리기」로 올리면 국어·수학 목표가 표로 나옵니다. 생활 영역과 그 밖의 교과는 평가하지 않습니다.</li><li>1학기와 2학기 표가 함께 있는 파일은 「평가 학기」를 바꾸면 그 학기 목표가 보입니다.</li><li>목표마다 「수행 정도」 1·2·3 가운데 하나를 누르면 평가서 문장이 만들어지고, 바로 아래 작은 창에서 표현(스스로 · 언어적 촉진을 통해 · 교사와 함께 등)을 바꿀 수 있습니다. 고른 표현은 다음 목표에도 이어집니다. 아직 수준을 정하지 않은 목표에는 수준별로 들어갈 문장이 미리 보이고, 그 문장을 눌러도 수준이 정해집니다.</li><li>아랫줄 「성취 정도」에서 상 · 중 · 하를 고르면 도움 표현과 함께 문장이 만들어집니다(예: 언어적 촉진을 통해 낱말을 읽는 활동을 대체로 수행함). 공통 교육과정 성취기준으로 배우는 학생에게 쓰기 좋습니다. 고르지 않으면 도움 표현만으로 문장을 만듭니다. 고른 정도에 맞는 피드백 예시도 나오니, 누른 뒤 학생에 맞게 고쳐 주세요. 성취 정도는 문장에만 쓰이고 계획서의 ○ 표시는 1·2·3 수준을 따릅니다. 앱에서 만든 계획으로 평가하는 화면에서도 같은 방법으로 쓸 수 있습니다.</li><li>표 아래 글 칸(1학기 「찾아가는 체험활동」, 2학기 「행동발달 종합의견」)에 쓴 글은 평가서 마지막 줄과 나이스 복사에 들어갑니다. 교과 글이 영역마다 두 줄 안쪽이면 18줄쯤까지 한 쪽에 들어갑니다(교과 글이 길면 그만큼 줄어듭니다). 평가서에는 줄 끝마다 마침표를 붙여 넣습니다(화면의 글은 그대로) — 글 칸 아래에 어림한 줄 수가 보이고, 넘으면 알려 줍니다. 평가서에서는 줄마다 양식의 글머리표(▪)가 붙으므로 줄 머리의 「■」는 떼고 넣습니다(나이스 복사 글에는 그대로 남습니다). 2학기에는 글 칸 아래에서 예시 문구를 영역별로 골라 넣을 수 있습니다 — 넣은 뒤 학생에 맞게 고쳐 주세요.</li><li>글 칸 아래 「체험활동 목록 만들기」에서 그 학기의 활동과 참여 모습 문장을 한 번 넣어 둡니다(1학기·2학기 목록은 따로입니다). 그 뒤로는 그 교실의 어느 학생에게서나 활동을 누르고 문장을 눌러 「■ 활동 이름: 문장」 줄로 넣을 수 있습니다. 목록은 교실에 잠겨 저장되고 전체 백업에도 들어갑니다. 목록을 고쳐도 이미 넣은 글은 바뀌지 않습니다.</li><li>「＋ 교육내용에서 고르기」를 열면 계획서의 월별 교육내용이 나옵니다. 누른 줄은 고른 수준에 맞는 문장으로 바뀌어 그 영역의 글 끝에 붙습니다.</li><li>영역이 나뉘지 않은 계획서는 목표마다 「평가서 영역」을 골라 주면 평가서의 그 칸에 들어갑니다. 고르지 않으면 복사용 글에만 들어갑니다.</li><li>문장은 눌러서 고칠 수 있습니다. 고친 뒤 수준이나 표현을 바꾸면 덮어쓰기 전에 묻습니다. 노란 표시가 있는 칸은 문장 끝을 알아보지 못한 것이니 다듬어 주세요.</li><li>올린 파일에 인적사항이 보이면 저장하기 전에 묻습니다. 「이번에만 쓰기」를 골라도 읽은 목표와 평가는 저장됩니다.</li><li>「⬇ 평가서 내려받기」는 평가서 양식의 국어·수학 칸을 채웁니다. 이름 칸에는 닉네임이 들어가니 한글에서 실제 이름으로 고쳐 주세요. 2학기 평가서는 마지막 줄이 「행동발달 종합의견」으로 나옵니다.</li><li>「⬇ ○ 표시한 계획서 내려받기」는 올린 계획서의 평가 칸에 고른 수준을 ○로 표시한 사본을 줍니다. 다른 칸은 그대로입니다. 파일을 보관하지 않은 학생은 같은 계획서를 다시 올리면 앞서 고른 수준과 문장이 이어집니다.</li><li>앱에서 계획을 만든 학생은 완성 화면의 「📝 개별화 평가」에서 그 계획으로 평가합니다. 두 화면은 아래쪽 링크로 오갑니다.</li></ul></details>
     <div class="btns"><a class="guide-link" href="https://iepnote.github.io/iep/plan/guide/" target="_blank" rel="noopener">그림으로 보는 사용법 ↗</a><button class="btn primary" autofocus onclick="$('#help').close()">닫기</button></div>
   </div></dialog>
   <dialog class="help no-print" id="act-dlg" aria-labelledby="act-ttl"><div class="help-in">
@@ -860,7 +860,7 @@ const validEval=e=>e==null||(isObj(e)&&["sem","cls","room","writer"].every(k=>ty
 function validWork(d){ // 이 앱이 쓴 작업 파일의 모양만(안쪽 칸의 형이 틀리면 목록·열기가 깨진다)
   const po=o=>o==null||isObj(o), im=d&&d.imported;
   return isObj(d)&&d.app==="iep-wizard"&&isObj(d.profile)&&Object.values(d.profile).every(v=>v===null||["string","boolean","number"].includes(typeof v)) // 숫자는 가져올 때 글자로 바꾼다
-    &&Array.isArray(d.plans)&&d.plans.every(p=>isObj(p)&&typeof p.subj==="string"&&p.subj&&!["__proto__","constructor","prototype"].includes(p.subj)&&Array.isArray(p.items)&&p.items.every(isObj))
+    &&Array.isArray(d.plans)&&d.plans.every(p=>isObj(p)&&typeof p.subj==="string"&&p.subj&&!["__proto__","constructor","prototype"].includes(p.subj)&&Array.isArray(p.items)&&p.items.every(i=>isObj(i)&&(i.evalGrade==null||["상","중","하"].includes(i.evalGrade))&&(i.evalFb==null||(Array.isArray(i.evalFb)&&i.evalFb.every(x=>typeof x==="string")))))
     &&[d.pool,d.schoolForm,d.minutesForm,im].every(po)&&(!im||(po(im.present)&&po(im.goals)))&&validEval(d.schoolEval);
 }
 function importWorkFile(inp){
@@ -3080,7 +3080,7 @@ async function makeMinutes(){
     put(/^특수학급교사의견/,goals);
     if(p.parent)put(/^학부모의견/,p.parent);
     fixTerms(doc,yr,sem,true);
-    dl(await hwpxBlob(zip,doc),`개별화교육지원팀협의록_${fileTag(p)}_${sem}학기_v4.98.hwpx`);
+    dl(await hwpxBlob(zip,doc),`개별화교육지원팀협의록_${fileTag(p)}_${sem}학기_v4.99.hwpx`);
     toast("협의록 hwpx 생성 완료 — 관련서비스·생활지도 등 나머지 칸은 한글에서 확인·수정해 주세요");
   }catch(e){console.error(e);toast("협의록 생성 중 오류: "+e.message);}
 }
@@ -3111,7 +3111,7 @@ async function makeHwpx(mode){
     if(school&&!(await showFillReport(rep,S,SCHOOL_FORM.name))){toast("내려받기를 취소했어요");return;}
     if(school)fixTerms(doc,(p.year.match(/\d{4}/)||["2026"])[0],sem,true); // 제목·표 안의 학년도·학기 표기
     const blob=await hwpxBlob(zip,doc);
-    dl(blob, `${school?"우리학교양식_":""}개별화교육계획_${fileTag(p)}_${$("#h-sem").value}학기_v4.98.hwpx`);
+    dl(blob, `${school?"우리학교양식_":""}개별화교육계획_${fileTag(p)}_${$("#h-sem").value}학기_v4.99.hwpx`);
     toast(school&&rep.manual.length?`hwpx 생성 완료 — 손볼 곳 ${rep.manual.length}건: ${rep.manual.slice(0,3).join(" / ")}${rep.manual.length>3?" 등":""} (한글에서 확인해 주세요)`:"hwpx 생성 완료! 한글에서 열어 확인해 주세요");
   }catch(e){console.error(e);toast("생성 중 오류: "+e.message);}
 }
@@ -3241,7 +3241,7 @@ function renderEvalPanel(){
     pl.items.forEach((it,ii)=>{
       const goal=sem==="1"?it.sem1:it.sem2;
       h+=`<tr><td class="ev-dom">${esc(it.domain||"-")}</td><td style="font-size:15px">${esc(goal||it.text||"")}</td><td>`;
-      h+=`<div class="ev-lv" role="group" aria-label="${escA(it.domain||"-")} 성취 수준">${[1,2,3].map(n=>`<button type="button" class="ev-n${it.evalLevel===n?" sel":""}" aria-pressed="${it.evalLevel===n}" aria-label="${n}수준 ${EV_NAME[n]}" data-ev="${pi},${ii},${n}">${n}</button>`).join("")}</div>${it.evalLevel?`<div class="ev-lvname">${EV_NAME[it.evalLevel]}</div>`:""}${PE_POP===pi+","+ii&&it.evalLevel?pePop(it):""}`;
+      h+=`<div class="ev-lv" role="group" aria-label="${escA(it.domain||"-")} 수행 정도"><span class="ev-k">수행 정도</span>${[1,2,3].map(n=>`<button type="button" class="ev-n${it.evalLevel===n?" sel":""}" aria-pressed="${it.evalLevel===n}" aria-label="${n}수준 ${EV_NAME[n]}" data-ev="${pi},${ii},${n}">${n}</button>`).join("")}${it.evalLevel?`<div class="ev-lvname">${EV_NAME[it.evalLevel]}</div>`:""}</div>${it.evalLevel?evGradeHtml(peRow(pl,it,sem),pi+","+ii,it.domain||"-",false):""}${PE_POP===pi+","+ii&&it.evalLevel?pePop(it):""}`;
       h+=`</td></tr>`;
     });
     h+=`</table>`;
@@ -3253,14 +3253,15 @@ function renderEvalPanel(){
     const evald=pl.items.map((it,ii)=>[it,ii]).filter(([it])=>it.evalLevel);
     if(!evald.length)return;
     any=true;
-    h+=`<div class="goal-block" style="background:#fff"><h3 style="font-size:15px">${esc(pl.subj)}</h3><table class="plan">`;
+    h+=`<div class="goal-block" style="background:#fff"><h3 style="font-size:15px">${esc(pl.subj)}</h3><table class="plan pe-say">`;
     evald.forEach(([it,ii])=>{
       h+=`<tr><th style="width:90px">${esc(it.domain||"-")}<br><span style="font-weight:400;font-size:13px;color:var(--sub)">${EVAL_LV[it.evalLevel]}</span></th>
       <td contenteditable data-evtext="${pi},${ii}">${esc(it.evalText||"")}</td></tr>
-      <tr><td></td><td style="padding-top:0"><div style="font-size:13px;color:var(--sub);margin-bottom:2px">관찰 문구 추가:</div>${obsChips(it,pi,ii)}</td></tr>`;
+      <tr><td></td><td style="padding-top:0"><div class="ev-note" data-plong="${pi},${ii}"${(it.evalText||"").length>130?"":" hidden"}>길어서 표가 밀릴 수 있어요.</div>${evFbHtml(peRow(pl,it,sem),pi+","+ii,it.domain||"-")}<div style="font-size:13px;color:var(--sub);margin:6px 0 2px">관찰 문구 추가:</div>${obsChips(it,pi,ii)}</td></tr>`;
     });
     h+=`</table></div>`;
   });
+  if(any)h+=`<div class="ev-note" id="pe-over" role="status"${peOver()?"":" hidden"}>평가서에 들어갈 글이 길어 2쪽이 될 수 있어요. 피드백이나 관찰 문구를 줄이면 한 쪽에 들어갑니다.</div>`; // v4.99
   if(!any)h+=`<p class="hint">위에서 성취 수준을 선택하면 평어가 생성됩니다.</p>`;
   // ③ 다음 계획 추천 — 평가 결과 + 성취기준 계열
   if(any){
@@ -3287,10 +3288,10 @@ function renderEvalPanel(){
     const it=state.plans[pi].items[ii];
     const sem=$("#e-sem").value;
     if(it.evalLevel!==n||!it.evalText){
-      it.evalLevel=n; it.evalText=genEvalText(it,n,sem);
+      it.evalLevel=n; it.evalText=peFull(it,n,sem);
       if(PE_SAY[n]!==undefined)it.evalText=peSwap(it.evalText,PE_SAY[n]);
     }else{ // 같은 수준이고 글이 있으면: 손댄 글은 그대로. 다른 학기의 자동 문장 그대로면(머리말은 떼고 견줌) 이번 학기 문장으로 — 머리말은 지금 것 유지
-      const other=genEvalText(it,n,sem==="1"?"2":"1"), now=genEvalText(it,n,sem);
+      const other=peFull(it,n,sem==="1"?"2":"1"), now=peFull(it,n,sem);
       if(other!==now&&peSwap(it.evalText,"")===peSwap(other,""))it.evalText=peSwap(now,peHead(it.evalText));
     }
     PE_POP=pi+","+ii; renderEvalPanel();
@@ -3303,15 +3304,45 @@ function renderEvalPanel(){
   const pc=box.querySelector(".ev-pop .chip.sel")||box.querySelector(".ev-pop .chip"); if(pc)pc.focus(); // 창이 열려 있으면 초점을 고른 표현으로
   box.querySelectorAll("[data-evtext]").forEach(td=>td.oninput=()=>{
     const [pi,ii]=td.dataset.evtext.split(",").map(Number);
-    state.plans[pi].items[ii].evalText=td.innerText.trim();
+    const t=state.plans[pi].items[ii].evalText=td.innerText.trim(); box.querySelector(`[data-plong="${pi},${ii}"]`).hidden=t.length<=130; $("#pe-over").hidden=!peOver();
   });
   box.querySelectorAll("[data-obs]").forEach(b=>b.onclick=()=>{
     const [pi,ii]=b.dataset.obs.split(",").map(Number), it=state.plans[pi].items[ii];
     const add=b.dataset.obstext.replace(/\.$/,"");
-    it.evalText=(it.evalText||"").replace(/\.?\s*$/,"")+". "+add+".";  // 평어 끝에 관찰 문구 덧붙임
+    const a=(it.evalText||"").split("\n"), F=peFb(it), j=a.findIndex(l=>F.includes(l.trim())), tail=j<0?[]:a.splice(j), head=a.join("\n").replace(/\.?\s*$/,"");
+    it.evalText=[(head?head+". ":"")+add+".",...tail].join("\n");  // 평어 끝에 관찰 문구 덧붙임(v4.99: 피드백 줄이 있으면 그 앞 — 평어 문장에 이어 붙는다)
     renderEvalPanel();
   });
+  box.querySelectorAll("[data-gr]").forEach(b=>b.onclick=()=>{ const [pi,ii,g]=b.dataset.gr.split(","); peGrade(+pi,+ii,g); }); // v4.99
+  box.querySelectorAll("[data-fb]").forEach(b=>b.onclick=()=>{ const [pi,ii,k]=b.dataset.fb.split(",").map(Number); peFbPick(pi,ii,k); });
   box.querySelectorAll("[data-startstd]").forEach(b=>b.onclick=()=>startPlanFromStd(b.dataset.startstd));
+}
+/* v4.99: 평가 판의 성취 정도(상·중·하)와 피드백 — 평가 화면(v4.93)과 같은 문장 규칙·자료를 쓴다. 항목에 evalGrade·evalFb. 고르지 않으면 열쇠가 생기지 않고 문장도 앞 판과 같다 */
+const PE_DEF=["","전반적인 지원을 받아","도움을 받아","스스로"]; // 이 판의 기본 머리말(genEvalText와 같은 말)
+const peFb=it=>Array.isArray(it.evalFb)?it.evalFb:[];
+const peAuto=(it,n,sem,g)=>g?evSentence(evalBody(it,sem),n,PE_DEF[n],g).text:genEvalText(it,n,sem);
+const peFull=(it,n,sem)=>[peAuto(it,n,sem,it.evalGrade),...peFb(it)].join("\n");
+function peRow(pl,it,sem){ // 항목 → 평가 화면의 행 모양(단추·피드백 목록을 함께 쓰려고). 피드백의 영역은 내용으로 고른다: 「도형과 측정」의 측정 목표는 측정, 「매체」는 맞는 묶음이 없어 공통만
+  const goal=evalBody(it,sem), d=(it.domain||"").trim(), dom=d==="매체"?"":/도형과\s*측정/.test(d)&&CHK_MEASURE.test(goal)?"측정":evalDomKey(it)||"";
+  return {subj:subjKey(pl),dom,goal,level:it.evalLevel,grade:it.evalGrade,text:it.evalText||"",fb:it.evalFb};
+}
+const peOver=()=>evFitRoom(EV_SUBJ.flatMap(s=>{ const t=evalTextsByRow(s); return Object.keys(EVALMAP.rows[s]).map(k=>evFitLines((t[k]||[]).join("\n").split("\n").map(evDot))); }))<EV_FIT.lastMin; // 교과 글이 길어 표가 한 쪽을 넘는가(evalFit과 같은 어림)
+function peGrade(pi,ii,g){ // 정하거나(한 번 더 누르면) 뺀다. 자동 문장만 바꾸고 덧붙인 관찰 문구는 남긴다. 피드백은 그 정도에 딸린 글이라 비운다. 문장을 손으로 고쳤으면 묻는다
+  const it=state.plans[pi].items[ii], n=it.evalLevel; if(!n||!EV_GRADE[g])return;
+  const sem=$("#e-sem").value, t=it.evalText||"", head=peHead(t), F=peFb(it), ng=it.evalGrade===g?"":g;
+  const old=t?[sem,sem==="1"?"2":"1"].map(s=>peSwap(peAuto(it,n,s,it.evalGrade),head)).find(s=>t.startsWith(s)&&/^(\.|\n|$)/.test(t.slice(s.length))):undefined;
+  if(!t||old!==undefined||confirm("이 칸에는 직접 고친 글이 있습니다. 새 문장으로 바꿀까요?")){
+    const say=old!==undefined?head:head||(PE_SAY[n]!==undefined?PE_SAY[n]:PE_DEF[n]);
+    it.evalText=peSwap(peAuto(it,n,sem,ng),say)+(old===undefined?"":t.slice(old.length).split("\n").filter((l,i)=>!i||!F.includes(l.trim())).join("\n"));
+    if(ng)it.evalGrade=ng; else delete it.evalGrade; delete it.evalFb;
+  }
+  PE_POP=""; renderEvalPanel(); const b=$(`#eval-body [data-gr="${pi},${ii},${g}"]`); if(b)b.focus();
+}
+function peFbPick(pi,ii,k){ // 피드백 한 줄을 글 끝에 넣거나 뺀다(평가 화면의 evalFb와 같은 길)
+  const pl=state.plans[pi], it=pl.items[ii], sem=$("#e-sem").value, t=it.evalGrade&&evFbList(peRow(pl,it,sem))[k]; if(!t)return; const F=peFb(it), at=F.indexOf(t);
+  if(at<0){ it.evalFb=[...F,t]; it.evalText=it.evalText?it.evalText+"\n"+t:t; }
+  else{ F.splice(at,1); if(!F.length)delete it.evalFb; const a=(it.evalText||"").split("\n"), j=a.map(x=>x.trim()).lastIndexOf(t); if(j>=0)a.splice(j,1); it.evalText=a.join("\n"); }
+  PE_POP=""; renderEvalPanel(); const L=evFbList(peRow(pl,it,sem)).indexOf(t), b=L>=0&&$(`#eval-body [data-fb="${pi},${ii},${L}"]`); if(b)b.focus();
 }
 let PE_POP=""; // 평가 판에서 표현 창이 열린 항목 "pi,ii"(없으면 "")
 let PE_SAY={}; // 이 학생에서 수준별로 마지막에 고른 표현(저장하지 않는다)
@@ -3360,7 +3391,7 @@ async function makeEvalHwpx(src){ // src(v4.79): 올린 계획서로 평가가 �
     });
     if(!filled&&!etc){toast("성취 수준을 먼저 평가해 주세요 (평어가 없습니다)");return;}
     evalFit(doc,t1); // v4.91: 마지막 행의 높이를 쪽에 남는 자리에 맞춘다
-    dl(await hwpxBlob(zip,doc), `개별화교육평가서_${fileTag(p)}_${sem}학기_v4.98.hwpx`);
+    dl(await hwpxBlob(zip,doc), `개별화교육평가서_${fileTag(p)}_${sem}학기_v4.99.hwpx`);
     toast(`평가서 생성 완료 (${filled}개 영역${etc?" · "+evEtcName(sem):""}) — 한글에서 열어 확인해 주세요`);
   }catch(e){console.error(e);toast("생성 중 오류: "+e.message);}
 }
@@ -3371,7 +3402,7 @@ function copyEval(){
     if(!evald.length)return;
     out+=`\n[${pl.subj}]\n`;
     evald.forEach(it=>{
-      out+=`(${it.domain||"-"}) ${it.evalText} 〔${EVAL_LV[it.evalLevel]}〕\n`;
+      out+=`(${it.domain||"-"}) ${peFb(it).length?it.evalText.split("\n").map(l=>l.trim()).filter(Boolean).map(evDot).join(" "):it.evalText/* v4.99: 피드백을 넣은 항목만 한 줄로 잇는다 */} 〔${EVAL_LV[it.evalLevel]}〕\n`;
       const rec=recForItem(it);
       if(rec&&rec.items.length) out+=`   → 다음 계획 추천: ${rec.items.map(x=>`[${x.code}] ${x.text}`).join(" / ")}\n`;
     });
@@ -3437,7 +3468,7 @@ function evGraded(b, s, att, pre, grade) { // v4.93: 도움 표현 + 목표 + �
   const t = att && s.match(/^(.*태도)를 \S+$/); // 「…하는 태도를 기른다」 → 「…하는 태도가 꾸준히 나타남」
   if (att || /느끼$/.test(s)) return `${pre}${t ? t[1] + "가" : evAdn(s) + " 모습이"} ${w.att} 나타남`;
   const kn = s.match(/^((?:.*[^줄] )?)((?:알고|이해하고) 있|이해하|파악하|알|깨닫)$/); // 「이해한다·안다」는 활동이 아니라 앎이라 「대체로 이해함」으로 쓴다(공통 교육과정 성취기준에 많다). 「읽을 줄 안다」는 빼고
-  if (kn) return `${pre}${kn[1]}${how} ${evNom(kn[2])}`;
+  if (kn) return `${pre}${kn[1].replace(/(부분적으로|제한적으로) $/,"")}${how} ${evNom(kn[2])}`; // v4.99: 정도를 나타내는 말이 겹치면(「부분적으로 대체로 파악함」) 앞의 것을 뗀다
   const m = s.match(/^(.*[을를]) (?:수행)?하$/); // 「과제를 수행한다」·「덧셈을 한다」는 「하는 활동을 수행함」으로 겹쳐 쓰지 않는다
   return m ? `${pre}${m[1]} ${how} 수행함` : `${pre}${evAdn(s)} ${/활동/.test(b.split(" ").slice(-3).join(" ")) ? "과제를" : "활동을"} ${how} 수행함`;
 }
@@ -3613,7 +3644,7 @@ function evPickHtml(r,i,dn){ // 「＋ 교육내용에서 고르기」 단추와
     +(open?`<div class="ev-picks" role="group" aria-label="${escA(dn)} 교육내용"><div class="ev-note">누르면 이 수준에 맞는 문장으로 바뀌어 글 끝에 붙습니다. 다시 누르면 빠집니다.</div>${L.map((l,k)=>{ const on=(r.lines||[]).includes(l), used=!on&&other(l);
       return `<button type="button" class="chip${on?" sel":""}${used?" used":""}" aria-pressed="${on}" data-line="${k}">${on?"✓ ":""}${esc(l)}</button>`; }).join("")}</div>`:"");
 }
-const evGradeHtml=(r,i,dn)=>`<div class="ev-gr" role="group" aria-label="${escA(dn)} 성취 정도"><span class="ev-k">성취 정도</span>${Object.keys(EV_GRADE).map(g=>`<button type="button" class="chip${r.grade===g?" sel":""}" aria-pressed="${r.grade===g}" data-gr="${i},${g}">${g}</button>`).join("")}</div>${r.level===3&&r.grade==="하"&&!SE.three?`<div class="ev-note">3수준은 81% 이상 수행입니다. 「하」로 쓸 때는 수준도 함께 살펴 주세요.</div>`:""}`; // v4.93: 수준을 누른 행에만. 한 번 더 누르면 빠진다
+const evGradeHtml=(r,i,dn,three=SE&&SE.three)=>`<div class="ev-gr" role="group" aria-label="${escA(dn)} 성취 정도"><span class="ev-k">성취 정도</span>${Object.keys(EV_GRADE).map(g=>`<button type="button" class="chip${r.grade===g?" sel":""}" aria-pressed="${r.grade===g}" data-gr="${i},${g}">${g}</button>`).join("")}</div>${r.level===3&&r.grade==="하"&&!three?`<div class="ev-note">3수준은 81% 이상 수행입니다. 「하」로 쓸 때는 수준도 함께 살펴 주세요.</div>`:""}`; // v4.93: 수준을 누른 행에만. 한 번 더 누르면 빠진다
 const evFbList=r=>{ const S=FEEDB.sets||{}, at=k=>((S[k]||{})[r.grade])||[], d=evDomOf(r); return [...new Set([...(evAtt(evStrip(r.goal))?at("태도"):[]),...(d?at(`${r.subj}·${d}`):[]),...at("공통"),...(r.fb||[])])]; }; // 이 행이 고를 수 있는 피드백: 태도형이면 태도 → 그 영역 → 공통 → 이미 고른 줄(자료가 바뀌어도 뺄 수 있게)
 function evFbHtml(r,i,dn){ const L=r.grade&&r.text?evFbList(r):[]; // v4.93
   return L.length?`<div class="ev-picks ev-fb" role="group" aria-label="${escA(dn)} 피드백"><div class="ev-note">「${r.grade}」 피드백 예시 — 눌러 넣고 학생에 맞게 고쳐 주세요.</div>${L.map((t,k)=>{ const on=(r.fb||[]).includes(t); return `<button type="button" class="chip${on?" sel":""}" aria-pressed="${on}" data-fb="${i},${k}">${on?"✓ ":""}${esc(t)}</button>`; }).join("")}</div>`:""; }
@@ -3757,7 +3788,7 @@ async function evalMarkMake(){
     if(!want.size){toast("이 양식은 평가 칸을 찾지 못했어요");return;}
     want.forEach((v,key)=>{ const [t,c,r]=key.split(",").map(Number), tb=tblOf(doc,t); if(cellText(tb,c,r)!==v)setCell(doc,tb,c,r,v); }); // 글이 같은 칸은 쓰지 않는다(그 밖의 칸은 건드리지 않는다)
     if([...want].some(([key,v])=>{const [t,c,r]=key.split(",").map(Number); return cellText(tblOf(doc,t),c,r)!==v;})){toast("이 양식의 평가 칸에는 표시를 쓸 수 없어요");return;} // 되읽어 확인
-    dl(await hwpxBlob(zip,doc),`개별화교육계획_평가표시_${tag}_${sem}학기_v4.98.hwpx`);
+    dl(await hwpxBlob(zip,doc),`개별화교육계획_평가표시_${tag}_${sem}학기_v4.99.hwpx`);
     toast("○ 표시한 계획서를 만들었어요 — 한글에서 열어 확인해 주세요");
   }catch(e){ console.error(e); toast("만드는 중 오류: "+e.message); }
 }
