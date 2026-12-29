@@ -3,7 +3,7 @@
 <head><meta name="robots" content="noindex, nofollow">
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>개별화교육계획(IEP) 초안 도우미 v4.121</title>
+<title>개별화교육계획(IEP) 초안 도우미 v4.122</title>
 <style>
 /* v4.75 팔레트 「칠판과 이름표」 — 시안 v1의 토큰 그대로 */
 :root{
@@ -189,6 +189,20 @@ table.plan td[contenteditable]:focus{outline:2px solid var(--accent-soft);}
 .v-links a, .v-links label, .v-under a{color:var(--accent); font-weight:700; text-underline-offset:3px;}
 .v-links label{cursor:pointer; text-decoration:underline;}
 .v-under{text-align:center; font-size:var(--fs-s); color:var(--sub);}
+/* v4.122 연결 코드 창 · 비밀번호 바꾸기 창 */
+.btn.small{padding:6px 14px; font-size:var(--fs-s);}
+#code-txt{font:800 var(--fs-l)/1.6 monospace; text-align:center; background:var(--accent-soft); border-radius:12px; padding:14px 8px; margin:14px 0 10px; overflow-wrap:anywhere; user-select:all;}
+#code-msg, #pin-msg, #bk-in-msg, #bk-msg{min-height:22px; margin:6px 0;}
+#pin-msg, #bk-in-msg, #bk-msg{color:var(--bad);}
+/* v4.122 백업과 견주는 창: 넓으면 학생마다 한 줄, 좁으면 이름 아래에 두 칸 */
+.bk-row{display:grid; grid-template-columns:minmax(0,1fr) 150px 150px; gap:4px 10px; align-items:center; padding:8px 0; border-top:1px solid var(--line);}
+.bk-name{font-size:var(--fs-s); overflow-wrap:anywhere;} .bk-name span{color:var(--sub);}
+.bk-row label{display:flex; gap:8px; align-items:center; min-height:44px; font-size:var(--fs-s); cursor:pointer;} .bk-row small{display:block; color:var(--sub); overflow-wrap:anywhere;}
+@media (max-width:560px){.bk-row{grid-template-columns:1fr 1fr;} .bk-name{grid-column:1/-1;}}
+#bk-warn, #bk-bad{margin:10px 0 0;} #bk-bad{color:var(--bad);} #bk-revive-row{margin:8px 0 0;}
+.dlg-btns{display:flex; gap:8px; justify-content:center; flex-wrap:wrap;}
+.dlg-btns.end{justify-content:flex-end;}
+.vault-card, #code-dlg, #pin-dlg, #bk-in, #bk-dlg{word-break:keep-all; overflow-wrap:anywhere;} /* v4.122: 안내 글이 낱말 가운데서 꺾이지 않게 */
 /* v4.75 대시보드: 학생 이름표 */
 .tbar{display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:18px;}
 .tbar h2{margin:0; font-size:var(--fs-2xl);} .tcount{font-size:var(--fs-m); font-weight:700; color:var(--sub); margin-left:8px;}
@@ -299,7 +313,7 @@ table.ev-scale th{width:44px; text-align:center;} table.ev-scale td:nth-child(2)
 <body>
 <div class="wrap">
   <header class="app no-print">
-    <h1>개별화교육계획(IEP) 초안 도우미</h1><span class="ver">v4.121</span>
+    <h1>개별화교육계획(IEP) 초안 도우미</h1><span class="ver">v4.122</span>
     <button class="help-btn" id="help-btn" onclick="openHelp()">도움말</button>
   </header>
   <!-- v4.75 도움말 창: 화면에 흩어져 있던 긴 안내를 모았다. 닫기 — 단추·Esc·바깥 누르기 -->
@@ -311,14 +325,23 @@ table.ev-scale th{width:44px; text-align:center;} table.ev-scale td:nth-child(2)
     <ul><li>브라우저의 「인터넷 사용 기록·사이트 데이터 삭제」를 했을 때. 인터넷 주소로 열면 같은 주소의 다른 도구(매일수학·한글놀이터 등)와 저장 공간을 함께 쓰므로, 그 사이트의 데이터를 지워도 교실이 지워집니다.</li>
       <li>사생활 보호(시크릿) 창에서 만든 교실은 창을 닫으면 사라집니다.</li>
       <li>인터넷 주소로 열 때와 내려받은 파일로 열 때는 교실이 따로 보입니다.</li></ul>
-    <h3>비밀번호와 백업</h3>
-    <p>비밀번호를 잊으면 되살릴 수 없습니다. 학생 목록의 「전체 백업 받기」로 백업 파일을 받아 두세요. 글자를 섞어 8자 이상이면 더 안전합니다.</p>
+    <h3>비밀번호와 연결 코드</h3>
+    <ul><li>비밀번호는 숫자 4~6자리입니다.</li>
+      <li>전부터 쓰던 교실은 예전 비밀번호로 열립니다. 숫자로 바꾸려면 학생 목록의 「⋯ → 비밀번호 바꾸기」를 누릅니다. 이때 백업 파일이 먼저 내려받아지니 「다운로드」 폴더에 들어왔는지 확인해 주세요. 그 백업은 예전 비밀번호로 엽니다.</li>
+      <li>교실을 만들거나 숫자 비밀번호로 바꾸면 「연결 코드」가 나옵니다. 비밀번호와 다른 곳에 보관해 주세요. 「⋯ → 연결 코드 보기」로 다시 볼 수 있습니다.</li>
+      <li>비밀번호를 잊으면 교실 열기 화면의 「비밀번호를 잊었어요」에서 연결 코드로 다시 정합니다. 둘 다 잊으면 되살릴 수 없습니다. 숫자로 바꾸기 전의 교실은 연결 코드가 없어, 비밀번호를 잊으면 되살릴 수 없습니다.</li>
+      <li>숫자 비밀번호는 지나가는 사람이 여는 것을 막는 잠금입니다. 공용 컴퓨터에서는 윈도우 잠금을 함께 쓰세요.</li></ul>
+    <h3>백업과 되돌리기</h3>
+    <ul><li>학생 목록의 「전체 백업 받기」로 백업 파일을 받아 두세요.</li>
+      <li>되돌리기 전에 「◀ 학생 목록」으로 나갑니다. 학생을 연 채로는 되돌리지 않습니다. 그다음 「⋯ → 백업 되돌리기」를 누릅니다.</li>
+      <li>내용이 다른 학생은 「이 기기 것」과 「백업 것」 가운데 고릅니다. 처음에는 「이 기기 것」이 골라져 있습니다. 지운 학생은 「지운 학생 ○명도 되살리기」에 표시해야 돌아옵니다.</li></ul>
     <h3>다른 컴퓨터로 옮기기</h3>
-    <p>백업 파일을 새 컴퓨터의 교실 열기 화면에서 「백업 되돌리기」로 넣고, 같은 비밀번호로 엽니다.</p>
+    <p>백업 파일과 연결 코드가 필요합니다. 새 컴퓨터의 교실 열기 화면에서 「백업 되돌리기」로 파일을 넣고, 연결 코드와 새 비밀번호를 넣은 뒤 「다음」을 누릅니다. 숫자 비밀번호로 바꾸기 전에 받은 백업은 연결 코드 없이 들어가고, 그때 쓰던 비밀번호로 교실을 엽니다.</p>
+    <p>여러 컴퓨터에서 쓰던 교실은 한 컴퓨터에서만 숫자 비밀번호로 바꾸고, 새 백업을 다른 컴퓨터로 옮겨 주세요. 이미 따로 바꿨다면 백업을 되돌릴 때 그 컴퓨터의 연결 코드를 넣어 견줄 수 있습니다. 다른 컴퓨터에 예전 교실이 남아 있으면 먼저 「전체 백업 받기」로 받아 두고 「이 교실 지우기」로 지운 뒤 되돌립니다.</p>
     <h3>저장하지 않고 쓰기</h3>
     <p>공용 컴퓨터이거나 한 번만 쓸 때 고릅니다. 아무것도 남지 않으니 끝내기 전에 「작업 파일 저장(.json)」으로 받아 두세요.</p>
     <h3>학생 이름</h3>
-    <p>학생은 학년·반과 닉네임으로만 적습니다. 실명은 내려받은 한글 파일에 직접 넣어 주세요.</p>
+    <p>실명 대신 닉네임을 씁니다. 학생은 학년·반과 닉네임으로만 적고, 실명은 내려받은 한글 파일에 직접 넣어 주세요.</p>
     <h3>이 도구가 만드는 것</h3>
     <p>개별화교육지원팀 협의용 초안입니다. 최종 개별화교육계획은 반드시 지원팀 협의와 교사의 전문적 판단을 거쳐 확정하고, 나이스(NEIS)에 입력해 주세요.</p>
     <h3>단계별 안내</h3>
@@ -338,6 +361,52 @@ table.ev-scale th{width:44px; text-align:center;} table.ev-scale td:nth-child(2)
     <p id="act-note" style="margin-bottom:14px"></p>
     <div id="act-list"></div>
     <div style="display:flex; gap:8px; justify-content:space-between; flex-wrap:wrap"><button type="button" class="btn" id="act-add">＋ 활동 더하기</button><button type="button" class="btn primary" id="act-close">닫기 (저장)</button></div>
+  </div></dialog>
+  <!-- v4.122 : 연결 코드 · 비밀번호 바꾸기 -->
+  <dialog class="help no-print" id="code-dlg" aria-labelledby="code-ttl" onclose="codeClear()"><div class="help-in">
+    <h2 id="code-ttl">연결 코드</h2>
+    <p>비밀번호를 잊었을 때, 새 컴퓨터에서 백업을 열 때 필요합니다. 비밀번호와 다른 곳에 보관해 주세요.</p>
+    <p id="code-txt"></p>
+    <div class="dlg-btns"><button type="button" class="btn" onclick="codeCopy()">복사</button><button type="button" class="btn" onclick="codeSave()">파일로 받기</button></div>
+    <p id="code-msg" role="status"></p>
+    <div class="dlg-btns end"><button type="button" class="btn" id="code-later" onclick="$('#code-dlg').close()">나중에</button><button type="button" class="btn primary" id="code-kept" onclick="codeKept()">보관했습니다</button></div>
+  </div></dialog>
+  <dialog class="help no-print" id="pin-dlg" aria-labelledby="pin-ttl" onclose="pinClear()"><div class="help-in">
+    <h2 id="pin-ttl">비밀번호 바꾸기</h2>
+    <p id="pin-old" style="display:none;margin:0 0 14px">바꾸기 전에 백업 파일을 먼저 받습니다. 지금 비밀번호로 여는 백업이니 지금 비밀번호도 기억해 두세요.</p>
+    <div class="field"><label for="pin-new">새 비밀번호 <span class="opt">숫자 4~6자리</span></label><input type="password" id="pin-new" inputmode="numeric" autocomplete="new-password"></div>
+    <div class="field"><label for="pin-new2">새 비밀번호 다시</label><input type="password" id="pin-new2" inputmode="numeric" autocomplete="new-password" onkeydown="if(event.key==='Enter')pinChange()"></div>
+    <p id="pin-msg" role="status"></p>
+    <div class="dlg-btns end"><button type="button" class="btn" onclick="$('#pin-dlg').close()">취소</button><button type="button" class="btn primary" id="pin-ok" onclick="pinChange()">바꾸기</button></div>
+  </div></dialog>
+  <!-- v4.122 : 백업 되돌리기 — 여는 데 필요한 것을 묻는 창 · 견주어 고르는 창 -->
+  <dialog class="help no-print" id="bk-in" aria-labelledby="bk-in-ttl" onclose="if(!this.open){bkInClear(); if(!$('#bk-dlg').open)BK=null;}"><div class="help-in">
+    <h2 id="bk-in-ttl">백업 되돌리기</h2>
+    <div id="bk-in-new">
+      <p id="bk-in-why" style="margin:0 0 14px"></p>
+      <div class="field"><label for="bk-code">연결 코드</label><input type="text" id="bk-code" autocomplete="off" autocapitalize="characters" spellcheck="false" onkeydown="if(event.key==='Enter'&&BK&&BK.apart)bkAskGo()"></div>
+      <div id="bk-in-pins">
+      <div class="field"><label for="bk-pin">새 비밀번호 <span class="opt">숫자 4~6자리</span></label><input type="password" id="bk-pin" inputmode="numeric" autocomplete="new-password"></div>
+      <div class="field"><label for="bk-pin2">새 비밀번호 다시</label><input type="password" id="bk-pin2" inputmode="numeric" autocomplete="new-password" onkeydown="if(event.key==='Enter')bkAskGo()"></div>
+      </div>
+    </div>
+    <div id="bk-in-old">
+      <p style="margin:0 0 14px">숫자 비밀번호로 바꾸기 전의 백업입니다. 그때 쓰던 비밀번호를 넣어 주세요.</p>
+      <div class="field"><label for="bk-pw">예전 비밀번호</label><input type="password" id="bk-pw" autocomplete="off" onkeydown="if(event.key==='Enter')bkAskGo()"></div>
+    </div>
+    <p id="bk-in-msg" role="status"></p>
+    <div class="dlg-btns end"><button type="button" class="btn" onclick="$('#bk-in').close()">취소</button><button type="button" class="btn primary" id="bk-in-ok" onclick="bkAskGo()">다음</button></div>
+  </div></dialog>
+  <dialog class="help no-print" id="bk-dlg" aria-labelledby="bk-ttl" onclose="if(!this.open){bkDlgClear(); BK=null;}"><div class="help-in">
+    <h2 id="bk-ttl"></h2>
+    <p id="bk-sum"></p>
+    <p id="bk-revive-row"><label><input type="checkbox" id="bk-revive"> <span id="bk-revive-txt"></span></label></p>
+    <h3 id="bk-diff"></h3>
+    <div id="bk-rows"></div>
+    <p id="bk-warn">백업 것을 고르면 지금 이 기기의 내용은 사라집니다.</p>
+    <p id="bk-bad"></p>
+    <p id="bk-msg" role="status"></p>
+    <div class="dlg-btns end"><button type="button" class="btn" id="bk-no" onclick="$('#bk-dlg').close()">취소</button><button type="button" class="btn primary" id="bk-ok" onclick="bkGo()">되돌리기</button></div>
   </div></dialog>
   <div class="disclaimer no-print" style="display:none">협의용 초안입니다. 최종 계획은 지원팀 협의로 확정하고 나이스(NEIS)에 입력해 주세요.</div>
 
@@ -577,18 +646,28 @@ table.ev-scale th{width:44px; text-align:center;} table.ev-scale td:nth-child(2)
     <h2 id="v-title">교실 열기</h2>
     <p class="hint">이 컴퓨터에만 저장돼요. 서버로 보내지 않습니다.</p>
     <div id="v-open">
-      <div class="field"><label for="v-class">교실</label><select id="v-class"></select></div>
-      <div class="field"><label for="v-pw">비밀번호</label><input type="password" id="v-pw" autocomplete="off" onkeydown="if(event.key==='Enter')vaultOpenClick()"></div>
-      <button class="btn primary wide" id="v-open-btn" onclick="vaultOpenClick()">들어가기</button>
+      <div class="field"><label for="v-class">교실</label><select id="v-class" onchange="$('#v-msg').textContent='';vaultPick()"></select></div>
+      <div id="v-login">
+        <div class="field"><label for="v-pw">비밀번호</label><input type="password" id="v-pw" autocomplete="off" onkeydown="if(event.key==='Enter')vaultOpenClick()"></div>
+        <button class="btn primary wide" id="v-open-btn" onclick="vaultOpenClick()">들어가기</button>
+      </div>
+      <div id="v-reset" style="display:none">
+        <div class="field"><label for="v-code">연결 코드</label><input type="text" id="v-code" autocomplete="off" autocapitalize="characters" spellcheck="false"></div>
+        <div class="field"><label for="v-rpin">새 비밀번호 <span class="opt">숫자 4~6자리</span></label><input type="password" id="v-rpin" inputmode="numeric" autocomplete="new-password"></div>
+        <div class="field"><label for="v-rpin2">새 비밀번호 다시</label><input type="password" id="v-rpin2" inputmode="numeric" autocomplete="new-password" onkeydown="if(event.key==='Enter')vaultResetClick()"></div>
+        <button class="btn primary wide" id="v-reset-btn" onclick="vaultResetClick()">비밀번호 다시 정하기</button>
+      </div>
+      <p class="v-links"><a href="#" id="v-forgot" style="display:none" onclick="vaultForgot();return false">비밀번호를 잊었어요</a></p>
     </div>
     <div id="v-new" style="display:none">
       <div class="field"><label for="v-newname">교실 이름 <span class="opt">학교·학생 이름은 넣지 마세요</span></label><input type="text" id="v-newname" maxlength="20" placeholder="예: 우리반"></div>
-      <div class="field"><label for="v-newpw">비밀번호 <span class="opt">6자 이상</span></label><input type="password" id="v-newpw" autocomplete="new-password"></div>
-      <div class="field"><label for="v-newpw2">비밀번호 다시</label><input type="password" id="v-newpw2" autocomplete="new-password" onkeydown="if(event.key==='Enter')vaultCreateClick()"></div>
-      <p class="v-warn">비밀번호를 잊으면 <b>되살릴 수 없어요.</b></p>
+      <div class="field"><label for="v-newpw">비밀번호 <span class="opt">숫자 4~6자리</span></label><input type="password" id="v-newpw" inputmode="numeric" autocomplete="new-password"></div>
+      <div class="field"><label for="v-newpw2">비밀번호 다시</label><input type="password" id="v-newpw2" inputmode="numeric" autocomplete="new-password" onkeydown="if(event.key==='Enter')vaultCreateClick()"></div>
+      <p class="v-warn">비밀번호를 잊으면 연결 코드로 다시 정할 수 있어요. 코드는 다음 화면에 나옵니다.</p>
       <div class="btns" style="margin-top:14px"><button class="btn primary wide" id="v-create-btn" onclick="vaultCreateClick()">교실 만들기</button></div>
     </div>
     <p id="v-msg" style="color:var(--bad);font-size:15px;min-height:20px;margin:8px 0;white-space:pre-line"></p>
+    <button type="button" class="btn small" id="v-retry" style="display:none;margin:0 auto" onclick="showVault()">다시 해 보기</button>
     <p id="v-links" class="v-links"><a href="#" id="v-new-link" onclick="vaultNewToggle();return false">새 교실 만들기</a><label>백업 되돌리기<input type="file" accept=".json" style="display:none" id="v-restore" onchange="restoreBackup(this)"></label><a href="#" id="v-del-link" onclick="vaultDeleteClick();return false">이 교실 지우기</a></p>
   </section>
   <p class="v-under"><a href="#" id="v-nosave" onclick="startNoSave();return false">저장하지 않고 쓰기</a> · 공용 컴퓨터이거나 한 번만 쓸 때</p>
@@ -604,6 +683,8 @@ table.ev-scale th{width:44px; text-align:center;} table.ev-scale td:nth-child(2)
         <details class="menu" id="l-more"><summary aria-label="더 보기">⋯</summary><div class="menu-list">
           <label>작업 파일 가져오기(.json)<input type="file" accept=".json" style="display:none" onchange="importWorkFile(this)"></label>
           <label>백업 되돌리기<input type="file" accept=".json" style="display:none" onchange="restoreBackup(this)"></label>
+          <button type="button" id="l-pin" onclick="pinOpen()">비밀번호 바꾸기</button>
+          <button type="button" id="l-code" onclick="codeShow()">연결 코드 보기</button>
         </div></details>
         <button class="btn" id="l-lock" onclick="vaultLock()">잠그기</button>
       </div>
@@ -690,15 +771,30 @@ const WORK_VIEWS = ["view-1","view-2","view-3","view-4","view-5","view-6","view-
 let maxStepReached = 1;
 
 /* ================= v4.74 교실 보관함 — 이 PC의 브라우저(IndexedDB)에 암호화해 둔다. 서버 없음 =================
-   키: class:<교실>={salt,iter,check,created}(교실 이름·salt만 평문) · stu:<교실>:<id>={iv,ct,updated}(학생 기록 전체)
-       idx:<교실>:<id>={iv,ct,updated}(목록에 보일 작은 기록) · meta:<교실>={lastBackup}
+   키: class:<교실>={ver:2,cid,iter,salt,wrap,codeSalt,codeWrap,codeBox,created}(v4.122 — salt·wrap은 숫자 비밀번호, codeSalt·codeWrap은 연결 코드가 자료 열쇠를 감싼 것.
+         codeBox는 자료 열쇠로 잠근 코드. 옮긴 교실에는 oldSalt — 예전 방식일 때의 salt) 또는 예전 방식 {salt,iter,check,created} · stu:<교실>:<id>={iv,ct,updated,rid}(학생 기록 전체)
+       idx:<교실>:<id>={iv,ct,updated,rid}(목록에 보일 작은 기록 — stu:와 같은 rid) · act:<교실>={iv,ct,updated,rid}(체험활동 문장 목록)
+       del:<교실>:<id>={rid,updated}(지운 학생의 표시 — 지운 기록의 rid와 지운 시각뿐) · meta:<교실>={lastBackup,codeKept,fails,until}
+   rid는 저장할 때마다 새로 뽑는 무작위 값이다(v4.122). v4.121까지의 기록에는 없어 updated로 만든다(ridOf).
+   저장소 판은 1. 방식 2 교실을 쓰기 전에(새로 만들기·옮기기·새 백업 되돌리기) 2로 올린다(vBumpDb) — 판 1로 여는 v4.121 화면이 같은 이름의 교실에 옛 열쇠로 덮어쓰지 못하게.
+   예전 백업을 되돌리는 것(bkCreateOld)은 올리지 않는다. 이 판은 둘 다 연다.
    열쇠는 창의 메모리(VAULT.key)에만 있다 — 새로 고치거나 잠그면 비밀번호를 다시 묻는다. */
 const VDB="iep-vault", VSTORE="kv", V_ITER=310000, V_CHECK="iep-vault-check";
-let VAULT=null; // 열린 교실 {cls,key,sid,updated} — null이면 「저장하지 않고 쓰기」
+let VAULT=null; // 열린 교실 {cls,key,ver,stamp,sid,updated,rid} — null이면 「저장하지 않고 쓰기」
 const vB64=u=>{u=new Uint8Array(u);let s="";for(let i=0;i<u.length;i+=0x8000)s+=String.fromCharCode.apply(null,u.subarray(i,i+0x8000));return btoa(s);};
 const vBuf=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
-function vDb(){return new Promise((res,rej)=>{let o;try{o=indexedDB.open(VDB,1);}catch(e){return rej(e);}
-  o.onupgradeneeded=()=>o.result.createObjectStore(VSTORE); o.onsuccess=()=>res(o.result); o.onerror=()=>rej(o.error);});}
+const vStore=db=>{ if(!db.objectStoreNames.contains(VSTORE))db.createObjectStore(VSTORE); };
+const vBlocked=()=>{const e=new Error("이 앱을 연 다른 창을 닫고 다시 해 주세요."); e.name="Blocked"; return e;};
+function vDb(){return new Promise((res,rej)=>{let o, late=false;try{o=indexedDB.open(VDB);}catch(e){return rej(e);} // 판을 적지 않는다 — 1이든 2든 있는 대로 연다
+  const t=setTimeout(()=>{late=true; rej(vBlocked());},5000); // 막힌 판 올리기 뒤에 줄을 서면 끝없이 기다린다 — 저장이 「저장 중…」으로 남지 않고 실패로 알려지게
+  o.onupgradeneeded=()=>vStore(o.result); o.onerror=()=>{clearTimeout(t); rej(o.error);};
+  o.onsuccess=()=>{clearTimeout(t); const db=o.result; if(late)return db.close(); db.onversionchange=()=>db.close(); res(db);};});} // 다른 창이 판을 올릴 때 막지 않는다(하던 쓰기는 끝난 뒤 닫힌다)
+function vBumpDb(){return new Promise((res,rej)=>{ // 저장소 판을 2로. 다른 연결은 한 번의 쓰기 동안만 열려 있으니 막혀도 3초는 기다린다
+  const o=indexedDB.open(VDB,2), t=setTimeout(()=>rej(vBlocked()),3000);
+  o.onupgradeneeded=()=>vStore(o.result);
+  o.onsuccess=()=>{clearTimeout(t); o.result.close(); res();}; // 포기한 뒤 늦게 되더라도 닫는다 — 열린 채 두면 다음 열기를 막는다
+  o.onerror=()=>{clearTimeout(t); o.error&&o.error.name==="VersionError"?res():rej(o.error);}; // VersionError: 이미 2보다 높다
+});}
 async function vTx(mode,fn){const db=await vDb(); return new Promise((res,rej)=>{const t=db.transaction(VSTORE,mode), q=fn(t.objectStore(VSTORE));
   t.oncomplete=()=>{db.close();res(q&&q.result);}; t.onabort=()=>{db.close();rej(t.error||(q&&q.error)||new Error("저장 실패"));};});} // 요청 오류는 뒤따르는 abort에서 한 번만 거절(그때 t.error가 채워진다)
 const kvGet=k=>vTx("readonly",s=>s.get(k));
@@ -710,33 +806,182 @@ async function vKey(pw,salt,iter){const km=await crypto.subtle.importKey("raw",n
 async function vEnc(key,obj){const iv=crypto.getRandomValues(new Uint8Array(12));
   return {iv:vB64(iv),ct:vB64(await crypto.subtle.encrypt({name:"AES-GCM",iv},key,new TextEncoder().encode(JSON.stringify(obj))))};}
 async function vDec(key,b){return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:"AES-GCM",iv:vBuf(b.iv)},key,vBuf(b.ct))));}
+/* v4.122: 교실마다 무작위 자료 열쇠(dek)를 두고 숫자 비밀번호와 연결 코드가 따로 감싼다 — 비밀번호를 바꿔도 기록은 다시 암호화하지 않는다 */
+const V_CODE="0123456789ABCDEFGHJKMNPQRSTVWXYZ"; // 헷갈리는 I·L·O·U를 뺀 32자
+function pinNorm(s){const t=String(s).replace(/[０-９]/g,c=>String.fromCharCode(c.charCodeAt(0)-0xFEE0)).trim(); return /^\d{4,6}$/.test(t)?t:null;} // 한글 입력 상태의 전각 숫자도 받는다. 앞자리 0 때문에 글자로만 다룬다
+const codeNew=()=>Array.from(crypto.getRandomValues(new Uint8Array(20)),n=>V_CODE[n&31]).join(""); // 32자라 & 31에 치우침이 없다
+const codeFmt=code=>code.match(/.{1,5}/g).join("-");
+function codeNorm(s){const t=String(s).normalize("NFKC").replace(/[\s\-\u2010-\u2015\u2212]/g,"").toUpperCase().replace(/O/g,"0").replace(/[IL]/g,"1"); return t.length===20&&[...t].every(c=>V_CODE.includes(c))?t:null;} // NFKC: 한글 입력 상태의 전각 글자
+const dekNew=()=>crypto.subtle.generateKey({name:"AES-GCM",length:256},true,["encrypt","decrypt"]); // 다시 감싸야 하므로 꺼낼 수 있게
+async function dekWrap(secret,dek,iter=V_ITER){const salt=crypto.getRandomValues(new Uint8Array(16)); // 있는 교실에는 그 교실의 iter로 — 비밀번호와 코드가 한 값을 함께 쓴다
+  return {salt:vB64(salt),box:await vEnc(await vKey(secret,salt,iter),vB64(await crypto.subtle.exportKey("raw",dek)))};}
+async function dekUnwrap(secret,salt,iter,box){const key=await vKey(secret,vBuf(salt),iter);
+  try{return await crypto.subtle.importKey("raw",vBuf(await vDec(key,box)),"AES-GCM",true,["encrypt","decrypt"]);}catch(e){return null;}} // 틀린 비밀번호·코드는 풀리지 않는다
 const vClasses=async()=>(await kvKeys("class:")).map(k=>k.slice(6)).sort();
-const vaultKeys=async cls=>["class:"+cls,"meta:"+cls,"act:"+cls,...(await kvKeys(`stu:${cls}:`)),...(await kvKeys(`idx:${cls}:`))];
-async function vaultCreate(cls,pw){
-  if(typeof cls!=="string"||!cls||cls.length>20||cls.includes(":"))throw new Error("교실 이름은 1~20자이고 「:」를 쓸 수 없습니다.");
-  if(typeof pw!=="string"||pw.length<6)throw new Error("비밀번호는 6자 이상이어야 합니다.");
-  if(await kvGet("class:"+cls))throw new Error("같은 이름의 교실이 이미 있습니다");
-  const salt=crypto.getRandomValues(new Uint8Array(16)), key=await vKey(pw,salt,V_ITER);
-  const c={salt:vB64(salt),iter:V_ITER,check:await vEnc(key,V_CHECK),created:Date.now()};
-  try{ await vTx("readwrite",s=>s.add(c,"class:"+cls)); }catch(e){ throw e&&e.name==="ConstraintError"?new Error("같은 이름의 교실이 이미 있습니다"):e; } // add: 두 창이 같은 이름으로 동시에 만들면 뒤의 것이 실패한다
-  if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{}); // 브라우저가 공간이 모자랄 때 저절로 지우지 않게(거절돼도 계속 쓴다)
-  VAULT={cls,key,sid:null,updated:0}; ACTS={ver:1,terms:{}}; await kvDel("act:"+cls); // v4.88: 같은 이름의 옛 교실이 남긴 활동 목록은 지운다(옛 판은 교실을 지울 때 이 값을 남긴다)
+const vaultKeys=async cls=>["class:"+cls,"meta:"+cls,"act:"+cls,...(await kvKeys(`stu:${cls}:`)),...(await kvKeys(`idx:${cls}:`)),...(await kvKeys(`del:${cls}:`))];
+const ofClass=(cls,k)=>["class:"+cls,"meta:"+cls,"act:"+cls].includes(k)||["stu:","idx:","del:"].some(p=>k.startsWith(p+cls+":")); // 그 교실의 키인가(이름이 앞부분만 같은 교실은 아니다)
+const vStamp=c=>c.cid||c.salt; // 같은 이름으로 지우고 다시 만든 교실을 가려낸다(예전 방식은 salt)
+async function vSnap(cls){ // 그 교실의 모든 값 {키:값} — 한 번에 읽어, 읽는 사이 다른 창이 바꾼 것과 섞이지 않는다
+  const out={}; await vTx("readonly",s=>{const q=s.getAllKeys(); q.onsuccess=()=>q.result.filter(k=>ofClass(cls,k)).forEach(k=>{const g=s.get(k); g.onsuccess=()=>{out[k]=g.result;};});}); return out; }
+const ridOf=v=>v.rid||"u"+v.updated;
+/* 열린 교실의 기록은 모두 이 함수로 쓴다. 한 번의 쓰기 안에서 「교실이 내가 연 그것인가」「기록이 내가 본 그것인가」를 확인하고, 틀리면 아무것도 쓰지 않는다.
+   expect: 키마다 있어야 할 rid(null은 없어야 함). keys: 이 교실의 stu:·idx:·act: 키가 이것과 꼭 같아야 한다 — 다른 창이 더한 학생을 놓치지 않게 */
+async function vWrite(V,{put={},del=[],expect={},keys}={}){
+  let err=null; const cls=V.cls;
+  try{ await vTx("readwrite",s=>{
+    const c=s.get("class:"+cls), cur=Object.keys(expect).map(k=>[k,s.get(k)]), all=s.getAllKeys();
+    all.onsuccess=()=>{ // 요청은 차례대로 끝나므로 이때 위의 값이 모두 와 있다
+      if(!c.result||vStamp(c.result)!==V.stamp)err=vaultChanged();
+      else if(cur.some(([k,q])=>(q.result?ridOf(q.result):null)!==expect[k]))err=ridMismatch();
+      else if(keys){ const has=all.result.filter(k=>k==="act:"+cls||k.startsWith(`stu:${cls}:`)||k.startsWith(`idx:${cls}:`)), want=new Set(keys);
+        if(has.length!==want.size||!has.every(k=>want.has(k)))err=ridMismatch(); }
+      if(err)return s.transaction.abort();
+      del.forEach(k=>s.delete(k)); for(const k in put)s.put(put[k],k);
+    }; }); // 요청을 돌려주지 않는다 — 스스로 취소한 뒤 끝나지 않은 요청의 error를 읽으면 예외가 난다
+  }catch(e){ throw err||e; }
 }
-async function vaultOpen(cls,pw){
+const PIN_RULE="비밀번호는 숫자 4~6자리로 정해 주세요.";
+/* meta:는 여러 곳이 나눠 쓴다 — 통째로 덮지 않고 한 번의 쓰기 안에서 읽어 합친다. patch가 함수면 지금 값을 받아 바꿀 칸을 돌려준다.
+   stamp: 내가 연(또는 방금 읽은) 교실의 표시. 그 교실이 없거나 다른 교실이면 조용히 쓰지 않는다 — 지운 교실에 남기거나, 같은 이름으로 다시 만든 교실에 옛 표시를 붙이지 않게 */
+const metaPatch=(cls,patch,stamp)=>vTx("readwrite",s=>{const c=s.get("class:"+cls), q=s.get("meta:"+cls); q.onsuccess=()=>{ if(!c.result||(stamp!==undefined&&vStamp(c.result)!==stamp))return;
+  const m=q.result||{}; s.put({...m,...(typeof patch==="function"?patch(m):patch)},"meta:"+cls);};});
+/* 5번 틀리면 30초(예전 방식 교실은 세지 않는다). 틀릴 때마다 meta:에 남겨 새로 고쳐도 이어진다 */
+const V_TRIES=5, V_WAIT=30000;
+async function vaultWait(cls){
+  const c=await kvGet("class:"+cls), m=await kvGet("meta:"+cls); let left=((m&&m.until)||0)-Date.now(); // 교실부터 읽는다 — 그 뒤에 다시 만든 교실이면 아래에서 쓰지 않는다
+  if(left>V_WAIT){ if(c)await metaPatch(cls,{until:Date.now()+V_WAIT},vStamp(c)); left=V_WAIT; } // 시계가 뒤로 가도 30초보다 오래 막지 않는다
+  return Math.max(0,Math.ceil(left/1000));
+}
+const vaultFail=(cls,stamp)=>metaPatch(cls,m=>{const fails=(m.fails||0)+1; return {fails,until:fails>=V_TRIES?Date.now()+V_WAIT:0};},stamp); // 기다린 뒤에도 맞히기 전까지는 틀릴 때마다 다시
+async function vaultPassed(cls,stamp){ // 맞혔으면 센 것을 지운다. 지울 것이 있을 때만 쓰고, 못 써도 여는 것을 막지 않는다
+  try{ const m=await kvGet("meta:"+cls); if(m&&(m.fails||m.until))await metaPatch(cls,{fails:0,until:0},stamp); }catch(e){ console.error(e); }
+}
+async function classNew(p){ // 새 자료 열쇠와, 그것을 비밀번호·새 연결 코드로 감싼 교실 기록
+  const dek=await dekNew(), code=codeNew(), w=await dekWrap(p,dek), cw=await dekWrap(code,dek);
+  return {dek,c:{ver:2,cid:newId(),iter:V_ITER,salt:w.salt,wrap:w.box,codeSalt:cw.salt,codeWrap:cw.box,codeBox:await vEnc(dek,code),created:Date.now()}};
+}
+/* 새 교실을 한 번의 쓰기로. put: 함께 넣을 기록(백업에서 만들 때). add라 두 창이 같은 이름으로 동시에 만들면 뒤의 것이 통째로 취소된다.
+   같은 이름의 옛 교실이 남긴 것은 함께 지운다(「;」는 「:」의 다음 글자 — 그 교실의 키만).
+   left: 미리 읽어 물어본 남은 학생 기록(classLeft) — 교실을 지운 뒤 열려 있던 v4.121 화면이 저장한 것이다. 예전 백업을 되돌리면 salt가 같아 같은 비밀번호로 다시 열리므로 묻지 않고 지우지 않는다.
+   쓰는 순간 left와 다르면 아무것도 쓰지 않는다. keep: 남은 학생을 지우지 않는다(예전 백업을 되돌릴 때) — 넣는 학생의 옛 목록 기록만 지운다 */
+const leftKey=(cls,k)=>k.startsWith(`stu:${cls}:`)||k.startsWith(`idx:${cls}:`), leftSig=v=>JSON.stringify(v?[v.rid,v.iv]:null);
+const classLeft=async cls=>Object.fromEntries(Object.entries(await vSnap(cls)).filter(([k])=>leftKey(cls,k)));
+function leftAsk(cls,left){ // 지워도 되는지 묻는다. 판을 올린 뒤에 읽은 left로 — v4.121 화면이 더 보태지 못한다
+  const n=new Set(Object.keys(left).map(k=>k.slice(5+cls.length))).size;
+  return !n||confirm(`지운 교실이 남긴 학생 기록 ${n}건이 있습니다. 숫자 비밀번호로 바꾸기 전의 백업이 있으면, 그 백업을 먼저 되돌렸을 때 백업에 없는 학생은 다시 열 수 있습니다. 이 기록을 지우고 계속할까요?`);
+}
+async function classAdd(cls,c,put={},left={},keep=false){
+  let err=null;
+  try{ await vTx("readwrite",s=>{ s.add(c,"class:"+cls); const all=s.getAllKeys();
+    all.onsuccess=()=>{ const has=all.result.filter(k=>leftKey(cls,k)), now=has.map(k=>[k,s.get(k)]), go=()=>{
+        if(has.length!==Object.keys(left).length||now.some(([k,q])=>!(k in left)||leftSig(q.result)!==leftSig(left[k]))){ err=new Error("그사이 기록이 바뀌었습니다. 다시 해 주세요."); return s.transaction.abort(); }
+        s.delete("act:"+cls); s.delete("meta:"+cls);
+        for(const p of keep?["del:"]:["del:","stu:","idx:"])s.delete(IDBKeyRange.bound(`${p}${cls}:`,`${p}${cls};`,false,true));
+        if(keep)for(const k in put)if(k.startsWith("stu:"))s.delete("idx:"+k.slice(4));
+        for(const k in put)s.put(put[k],k); };
+      if(now.length)now[now.length-1][1].onsuccess=go; else go(); }; }); } // 요청은 차례대로 끝난다
+  catch(e){ throw err?err:e&&e.name==="ConstraintError"?new Error("같은 이름의 교실이 이미 있습니다"):e; }
+  if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{}); // 브라우저가 공간이 모자랄 때 저절로 지우지 않게(거절돼도 계속 쓴다)
+}
+async function vaultCreate(cls,pin){
+  if(typeof cls!=="string"||!cls||cls.length>20||cls.includes(":"))throw new Error("교실 이름은 1~20자이고 「:」를 쓸 수 없습니다.");
+  const p=pinNorm(pin); if(!p)throw new Error(PIN_RULE);
+  if(await kvGet("class:"+cls))throw new Error("같은 이름의 교실이 이미 있습니다");
+  const {dek,c}=await classNew(p);
+  await vBumpDb(); const left=await classLeft(cls); // 열려 있는 v4.121 화면이 이 교실에 쓰지 못하게 판부터
+  if(!leftAsk(cls,left)){ const e=new Error("교실을 만들지 않았어요"); e.name="Stopped"; throw e; }
+  await classAdd(cls,c,{},left);
+  VAULT={cls,key:dek,ver:2,stamp:vStamp(c),sid:null,updated:0,rid:null}; ACTS={ver:1,terms:{}};
+}
+async function oldKey(c,pw){const key=await vKey(pw,vBuf(c.salt),c.iter||V_ITER); // 예전 방식: 비밀번호로 만든 열쇠가 곧 자료 열쇠다. 틀리면 null
+  try{ return await vDec(key,c.check)===V_CHECK?key:null; }catch(e){return null;}} // 틀린 열쇠는 풀리지 않는다
+async function vaultOpen(cls,secret){
   const c=await kvGet("class:"+cls); if(!c)return false;
-  const key=await vKey(pw,vBuf(c.salt),c.iter||V_ITER);
-  try{ if(await vDec(key,c.check)!==V_CHECK)return false; }catch(e){return false;} // 틀린 열쇠는 풀리지 않는다
-  VAULT={cls,key,sid:null,updated:0}; await actLoad(); return true;
+  let key;
+  if(c.ver===2){
+    const pin=pinNorm(secret); if(!pin||await vaultWait(cls))return false; // 꼴이 다른 글은 비밀번호일 수 없으니 세지 않는다
+    key=await dekUnwrap(pin,c.salt,c.iter,c.wrap); if(!key){ await vaultFail(cls,vStamp(c)); return false; }
+    await vaultPassed(cls,vStamp(c));
+  }else{
+    key=await oldKey(c,secret); if(!key)return false;
+  }
+  const V={cls,key,ver:c.ver===2?2:1,stamp:vStamp(c),sid:null,updated:0,rid:null}, acts=await actRead(V); // 저장소 오류면 여기서 던진다 — 반쯤 연 교실을 남기지 않는다
+  VAULT=V; ACTS=acts; return true;
+}
+async function vaultCode(){const V=VAULT, c=await kvGet("class:"+V.cls); if(!c||vStamp(c)!==V.stamp)throw vaultChanged(); // 다른 창이 지웠거나 다시 만든 교실
+  return vDec(V.key,c.codeBox);}
+/* 교실 기록은 읽은 그대로일 때만 바꾼다 — 그사이 다른 창이 비밀번호를 바꿨거나 교실을 다시 만들었으면 쓰지 않는다.
+   센 것(fails·until)도 같은 쓰기에서 지운다 — 비밀번호는 바뀌었는데 실패했다고 알리는 일이 없게 */
+function vaultChanged(){const e=new Error("이 교실이 다른 창에서 바뀌었습니다. 교실을 다시 열어 주세요."); e.name="VaultChanged"; return e;}
+function ridMismatch(){const e=new Error("이 기록이 다른 창에서 바뀌었습니다. 다시 해 주세요."); e.name="RidMismatch"; return e;}
+async function classSwap(cls,was,next){
+  let same=false;
+  await vTx("readwrite",s=>{const q=s.get("class:"+cls); q.onsuccess=()=>{const c=q.result; if(!c||vStamp(c)!==vStamp(was)||c.salt!==was.salt)return;
+    same=true; s.put(next,"class:"+cls);
+    const mq=s.get("meta:"+cls); mq.onsuccess=()=>{const m=mq.result; if(m&&(m.fails||m.until))s.put({...m,fails:0,until:0},"meta:"+cls);};};});
+  if(!same)throw vaultChanged();
+}
+async function vaultRepin(pin){ // 열린 방식 2 교실 — 자료 열쇠는 그대로 두고 비밀번호로 감싼 값만 바꾼다
+  const V=VAULT, p=pinNorm(pin); if(!p)throw new Error(PIN_RULE);
+  const c=await kvGet("class:"+V.cls); if(!c||vStamp(c)!==V.stamp)throw vaultChanged();
+  const w=await dekWrap(p,V.key,c.iter);
+  await classSwap(V.cls,c,{...c,salt:w.salt,wrap:w.box});
+}
+/* 열린 예전 방식 교실을 숫자 비밀번호로 옮긴다. 백업 → 저장소 판 → 모두 읽어 풀기 → 새 열쇠로 잠그기 → 한 번의 쓰기. 그 쓰기 앞에서 멈추면 바뀐 것이 없다.
+   풀리지 않는 학생이 있으면 {ok:false,bad:학생 수,names:목록에서는 멀쩡해 보이는 학생의 이름표}. stop: 쓰기 앞에서 물어, 참이면 그만둔다(창을 닫음) */
+async function vaultMigrate(pin,stop=()=>false){
+  const V=VAULT, cls=V.cls, p=pinNorm(pin); if(!p)throw new Error(PIN_RULE);
+  const going=()=>{ if(VAULT===V&&!V.sid&&!stop())return; const e=new Error("비밀번호를 바꾸지 않았어요"); e.name="Stopped"; throw e; }; // 도중에 잠갔거나 학생을 열었으면 그 화면을 건드리지 않는다
+  try{ await backupFile(); }catch(e){ if(e&&["VaultChanged","QuotaExceededError","Blocked"].includes(e.name))throw e; throw new Error(`백업 파일을 받지 못했습니다(${(e&&e.message)||"저장소 오류"})`); }
+  going(); await vBumpDb();
+  const was=await vSnap(cls), old=was["class:"+cls]; if(!old||vStamp(old)!==V.stamp)throw vaultChanged();
+  const {dek,c}=await classNew(p), A="act:"+cls, keys=Object.keys(was).filter(k=>/^(stu|idx|act):/.test(k)), put={}, del=[], names=[]; let bad=0;
+  for(const id of new Set(keys.filter(k=>k!==A).map(k=>k.slice(5+cls.length)))){
+    const S=`stu:${cls}:${id}`, I=`idx:${cls}:${id}`, a=was[S], b=was[I]; let m=null;
+    try{ if(b)m=await vDec(V.key,b); }catch(e){ console.error(e); }
+    try{
+      const rec=await vDec(V.key,a), rid=newId(), at=m?b.updated:a.updated; // 학생 기록이 없으면 여기서 던져 한 건으로 센다
+      put[S]={...(await vEnc(dek,rec)),updated:a.updated,rid};
+      put[I]={...(await vEnc(dek,m||stuMeta(rec))),updated:at,rid}; // 목록 기록만 깨졌으면 학생 기록에서 다시 만든다
+    }catch(e){ console.error(e); bad++; if(m)names.push(stuLabel(m)); }
+  }
+  if(A in was)try{ put[A]={...(await vEnc(dek,await vDec(V.key,was[A]))),updated:was[A].updated,rid:newId()}; }
+    catch(e){ console.error(e); del.push(A); } // 풀리지 않으면 세지 않고 actLoad처럼 빈 목록으로 본다 — 목록 화면에서 지울 수 없는 값이라 막으면 끝내 바꿀 수 없다(백업에는 있다)
+  if(bad)return {ok:false,bad,names};
+  going();
+  await vWrite(V,{put:{...put,["class:"+cls]:{...c,oldSalt:old.salt,created:old.created}},del,keys,expect:Object.fromEntries(keys.map(k=>[k,was[k]?ridOf(was[k]):null]))});
+  if(VAULT===V){
+    const a=V.sid&&put[`stu:${cls}:${V.sid}`]; VAULT={cls,key:dek,ver:2,stamp:vStamp(c),sid:a?V.sid:null,updated:a?a.updated:0,rid:a?a.rid:null};
+    if(a){ SAVE.want=SAVE.last=null; saveNow(); } // 쓰는 짧은 사이에 연 학생 — 옛 열쇠로 하려던 저장이 거절됐을 수 있으니 지금 화면을 새 열쇠로 다시 저장한다
+    await codeShow(); }
+  return {ok:true};
+}
+async function vaultResetByCode(cls,code,pin){ // 연결 코드는 100비트라 틀린 횟수를 세지 않는다
+  const p=pinNorm(pin); if(!p)throw new Error(PIN_RULE);
+  const c=await kvGet("class:"+cls), n=codeNorm(code); if(!c||c.ver!==2||!n)return false;
+  const dek=await dekUnwrap(n,c.codeSalt,c.iter,c.codeWrap); if(!dek)return false;
+  const V={cls,key:dek,ver:2,stamp:vStamp(c),sid:null,updated:0,rid:null}, acts=await actRead(V), w=await dekWrap(p,dek,c.iter); // 읽기부터 — 비밀번호를 바꾼 뒤에 실패했다고 알리는 일이 없게
+  await classSwap(cls,c,{...c,salt:w.salt,wrap:w.box});
+  VAULT=V; ACTS=acts; return true;
 }
 const newId=()=>{const a="ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789"; return [...crypto.getRandomValues(new Uint8Array(12))].map(x=>a[x%62]).join("");};
 const stuMeta=rec=>{const p=rec.profile||{}; return {nick:p.nick||"",grade:p.grade||"",ban:p.ban||"",year:p.year||"",semMode:p.semMode||"",subj:(rec.plans||[]).map(x=>x.subj),ev:evCount(rec),pg:pgMeta(rec)};}; // v4.105: pg = 달마다 [달, 한 것, 전체] — 「이번 달」은 목록을 그릴 때 고른다
-async function stuList(){const V=VAULT, out=[]; for(const k of await kvKeys(`idx:${V.cls}:`)){const v=await kvGet(k), id=k.slice(k.lastIndexOf(":")+1);
-  try{ out.push({id,updated:v.updated,...(await vDec(V.key,v))}); }catch(e){ out.push({id,updated:v&&v.updated,bad:true}); }} return out;} // 풀리지 않는 줄 하나가 목록 전체를 막지 않게(지울 수만 있다)
-async function stuGet(id){const V=VAULT, v=await kvGet(`stu:${V.cls}:${id}`); return v?{updated:v.updated,rec:await vDec(V.key,v)}:null;}
-async function stuPut(id,rec,V=VAULT){const updated=Date.now(); // 두 값을 모두 만든 뒤 한 번에 쓴다 — stu:만 남는 일이 없다
-  const a={...(await vEnc(V.key,rec)),updated}, b={...(await vEnc(V.key,stuMeta(rec))),updated};
-  await vTx("readwrite",s=>{s.put(a,`stu:${V.cls}:${id}`);s.put(b,`idx:${V.cls}:${id}`);}); return updated;}
-/* ----- v4.88 체험활동 문장 목록 — 교실 단위(그 교실의 학생 모두에게 같은 목록). 키 act:<교실>={iv,ct,updated}(학생 기록처럼 잠근다).
+function metaOk(m){ if(!isObj(m)||["nick","grade","ban"].some(k=>typeof m[k]!=="string")||!Array.isArray(m.subj)||m.subj.some(s=>typeof s!=="string"))throw new Error("목록에 보일 수 없는 기록입니다"); return m; } // 줄을 세우고 그릴 때 글자로 다루는 칸 — 하나가 틀리면 목록이 통째로 멈춘다
+async function stuList(){ // id와 updated는 늘 저장소의 키와 겉값으로 — 잠긴 글 안에 든 같은 이름의 칸이 이기면 그 글이 화면의 onclick에 들어간다
+  const V=VAULT, out=[], I=`idx:${V.cls}:`, S=`stu:${V.cls}:`, was=await vSnap(V.cls), same=c=>{ if(!c||vStamp(c)!==V.stamp)throw vaultChanged(); }; // 한 번에 읽는다 — 읽는 사이 다른 창이 지운 학생이 「열 수 없는 기록」으로 보이지 않는다
+  same(was["class:"+V.cls]); // 다른 창이 옮긴 교실은 모두 「열 수 없는 기록」으로 보여 지우게 된다
+  for(const id of new Set(Object.keys(was).filter(k=>k.startsWith(I)||k.startsWith(S)).map(k=>k.slice(I.length)))){ const b=was[I+id], a=was[S+id];
+    try{ out.push({...metaOk(await vDec(V.key,b)),id,updated:b.updated}); continue; }catch(e){}
+    try{ out.push({...metaOk(stuMeta(await vDec(V.key,a))),id,updated:a.updated}); }catch(e){ out.push({id,updated:(b||a||{}).updated,bad:true}); } // 목록 기록이 없거나 깨졌으면 학생 기록에서 읽는다(다음 저장이 목록 기록을 다시 만든다). 둘 다 안 되는 줄은 지울 수만 있다
+  }
+  same(await kvGet("class:"+V.cls)); // 푸는 사이 바뀐 교실의 옛 목록도 그리지 않는다
+  return out;}
+async function stuGet(id){const V=VAULT, v=await kvGet(`stu:${V.cls}:${id}`); return v?{updated:v.updated,rid:ridOf(v),rec:await vDec(V.key,v)}:null;}
+async function stuPut(id,rec,V=VAULT,{expect,updated=Date.now()}={}){const rid=newId(), k=`stu:${V.cls}:${id}`; // 두 값을 모두 만든 뒤 한 번에 쓴다 — stu:만 남는 일이 없다. expect: 저장소에 있어야 할 rid(null은 없어야 함, 안 주면 보지 않는다)
+  const a={...(await vEnc(V.key,rec)),updated,rid}, b={...(await vEnc(V.key,stuMeta(rec))),updated,rid};
+  await vWrite(V,{put:{[k]:a,[`idx:${V.cls}:${id}`]:b},del:[`del:${V.cls}:${id}`],expect:expect===undefined?{}:{[k]:expect}}); // 있는 학생에는 삭제 표시를 두지 않는다
+  if(V.sid===id)V.rid=rid; return updated;}
+/* ----- v4.88 체험활동 문장 목록 — 교실 단위(그 교실의 학생 모두에게 같은 목록). 키 act:<교실>={iv,ct,updated,rid}(학생 기록처럼 잠근다).
    교실을 열지 않았으면(저장하지 않고 쓰기) 이 창의 메모리에만 있다. 학생 기록에는 고른 결과인 글(SE.etc)만 남는다 ----- */
 let ACTS={ver:1,terms:{}}; // {terms:{학기:[{name,items:[문장…]}]}}
 function actClean(d){ // 저장소·백업에서 온 값도, 고친 목록도 이 꼴로만: 이름 1~30자(겹치면 합침)·활동 20개·문장 40개까지, 빈 것·겹친 문장은 뺀다
@@ -749,12 +994,15 @@ function actClean(d){ // 저장소·백업에서 온 값도, 고친 목록도 �
         if(!/[.!?]$/.test(t))t=t.slice(0,299)+"."; if(!cur.includes(t)&&cur.length<40)cur.push(t); } } // 마침표로 끝낸다 — 한 줄에 이어 붙인 문장의 경계가 된다
     if(seen.size)out.terms[k]=[...seen].map(([name,items])=>({name,items})); }
   return out; }
-async function actLoad(){ ACTS={ver:1,terms:{}}; const V=VAULT; if(!V)return;
-  try{ const v=await kvGet("act:"+V.cls); if(v)ACTS=actClean(await vDec(V.key,v)); }catch(e){ console.error(e); } } // 풀리지 않는 값은 빈 목록으로 둔다 — 다음 저장이 덮어쓴다
+async function actRead(V){ const v=await kvGet("act:"+V.cls); // 저장소 오류는 던진다 — 빈 목록으로 보면 다음 저장이 멀쩡한 목록을 지운다
+  try{ if(v)return actClean(await vDec(V.key,v)); }catch(e){ console.error(e); } return {ver:1,terms:{}}; } // 풀리지 않는 값만 빈 목록으로 둔다 — 다음 저장이 덮어쓴다
+async function actLoad(){ const V=VAULT, a=V?await actRead(V):{ver:1,terms:{}}; if(VAULT===V)ACTS=a; }
 async function actSave(){ const V=VAULT; if(!V)return; const d=actClean(ACTS); // V를 먼저 잡는다 — 저장하는 사이 교실을 잠가도 그 교실에 쓴다
-  try{ if(Object.keys(d.terms).length)await kvPut("act:"+V.cls,{...(await vEnc(V.key,d)),updated:Date.now()}); else await kvDel("act:"+V.cls); } // 목록이 비면 값도 두지 않는다
-  catch(e){ console.error(e); toast("체험활동 목록을 저장하지 못했어요: "+((e&&e.message)||"저장소 오류")); } }
-async function stuDel(id){const V=VAULT; await vTx("readwrite",s=>{s.delete(`stu:${V.cls}:${id}`);s.delete(`idx:${V.cls}:${id}`);});}
+  const k="act:"+V.cls; SAVE.run++;
+  try{ await vWrite(V,Object.keys(d.terms).length?{put:{[k]:{...(await vEnc(V.key,d)),updated:Date.now(),rid:newId()}}}:{del:[k]}); } // 목록이 비면 값도 두지 않는다
+  catch(e){ console.error(e); toast("체험활동 목록을 저장하지 못했어요: "+((e&&e.message)||"저장소 오류")); }finally{ SAVE.run--; } }
+async function stuDel(id){const V=VAULT, S=`stu:${V.cls}:${id}`, I=`idx:${V.cls}:${id}`, a=await kvGet(S), b=await kvGet(I), v=a||b; // 풀지 않는다 — 풀리지 않는 기록도 지울 수 있어야 한다
+  await vWrite(V,{del:[S,I],put:v?{[`del:${V.cls}:${id}`]:{rid:ridOf(v),updated:Date.now()}}:{},expect:{[S]:a?ridOf(a):null,[I]:b?ridOf(b):null}});} // 이미 지워졌으면 있던 표시를 그대로 둔다
 /* ----- v4.74 화면 길잡이: 교실 열기 ↔ 학생 목록 ↔ 작업 화면 ----- */
 function openHelp(){ // v4.76: 도움말 — 지금 보이는 작업 화면의 단계 안내만 펴서 그 자리로. 접속 화면·대시보드는 모두 닫고 맨 위
   const ids=["view-1","view-2","view-3","view-4","view-5","view-6","view-summary"];
@@ -770,7 +1018,7 @@ function showOnly(id){ // 단계 밖의 화면(교실 열기·학생 목록)과 
   window.scrollTo({top:0});
 }
 function startNoSave(){ // 저장하지 않고 쓰기 — 교실 보관함이 생기기 전과 같은 흐름. 주소 끝 #nosave라 새로 고쳐도 이 방식으로 남는다
-  VAULT=null; ACTS={ver:1,terms:{}}; document.body.classList.remove("vault-on"); $("#stu-bar").style.display="none";
+  VAULT=null; ACTS={ver:1,terms:{}}; document.body.classList.remove("vault-on"); $("#stu-bar").style.display="none"; bkClose(); vaultForgot(false); $("#v-pw").value=$("#v-newpw").value=$("#v-newpw2").value=""; // 친 연결 코드와 비밀번호를 숨은 칸에 남기지 않는다
   if(location.hash!=="#nosave")location.hash="nosave";
   showOnly("view-1"); renderNav(1);
 }
@@ -778,54 +1026,130 @@ async function showVault(){
   VAULT=null; ACTS={ver:1,terms:{}}; document.body.classList.remove("vault-on"); $("#stu-bar").style.display="none"; showOnly("view-vault");
   $("#list-body").innerHTML=""; const l=$("#stu-lbl"); if(l)l.textContent=""; // 잠근 뒤 숨은 화면·메모리에 학생 목록·닉네임·가져온 기록이 남지 않게
   $("#n-nick").value=$("#n-ban").value=$("#n-note").textContent=""; $("#list-new").style.display="none"; NEW_BASE=null;
-  $("#v-msg").textContent=""; $("#v-pw").value=""; $("#v-links").style.display="flex"; $("#list-count").textContent="";
-  let list;
+  $("#v-msg").textContent=""; $("#v-pw").value=$("#v-newpw").value=$("#v-newpw2").value=""; $("#v-links").style.display="flex"; $("#list-count").textContent="";
+  $("#code-dlg").close(); $("#pin-dlg").close(); codeClear(); pinClear(); bkClose(); vaultForgot(false); // 연결 코드와 비밀번호, 견주던 백업은 잠근 뒤 화면에 남기지 않는다
+  $("#v-retry").style.display="none"; let list;
   try{ list=await vClasses(); }
   catch(e){ // 사생활 보호 창 등 — 저장할 수 없다
     $("#v-open").style.display=$("#v-new").style.display=$("#v-links").style.display="none";
-    $("#v-msg").textContent="이 창에서는 저장할 수 없습니다(사생활 보호 창 등). 아래 「저장하지 않고 쓰기」를 이용해 주세요."; return;
+    const wait=!!e&&e.name==="Blocked"; $("#v-retry").style.display=wait?"block":"none";
+    $("#v-msg").textContent=wait?e.message:"이 창에서는 저장할 수 없습니다(사생활 보호 창 등). 아래 「저장하지 않고 쓰기」를 이용해 주세요."; return;
   }
   $("#v-class").innerHTML=list.map(c=>`<option>${esc(c)}</option>`).join("");
   $("#v-new-link").style.display=$("#v-del-link").style.display=list.length?"":"none";
+  await vaultPick();
   vaultNewToggle(!list.length);
+}
+async function vaultPick(){ // 고른 교실의 방식에 맞춘다 — 숫자 자판과 「비밀번호를 잊었어요」는 방식 2에만
+  const cls=$("#v-class").value; let c=null;
+  try{ c=cls&&await kvGet("class:"+cls); }catch(e){ console.error(e); }
+  if(cls!==$("#v-class").value)return; // 그사이 다른 교실을 골랐다
+  const two=!!c&&c.ver===2, pw=$("#v-pw");
+  if(two)pw.setAttribute("inputmode","numeric"); else pw.removeAttribute("inputmode");
+  $("#v-forgot").style.display=two?"":"none"; vaultForgot(false);
+}
+function vaultForgot(on){ // 비밀번호 칸 ↔ 연결 코드로 다시 정하는 칸. 링크를 다시 누르면 돌아온다
+  if(on===undefined)on=$("#v-reset").style.display==="none";
+  $("#v-reset").style.display=on?"block":"none"; $("#v-login").style.display=on?"none":"block";
+  $("#v-code").value=$("#v-rpin").value=$("#v-rpin2").value="";
+  if(on)$("#v-msg").textContent="";
 }
 function vaultNewToggle(on){
   const n=$("#v-new"), o=$("#v-open"); if(on===undefined)on=n.style.display==="none";
-  n.style.display=on?"block":"none"; o.style.display=on?"none":"block";
+  n.style.display=on?"block":"none"; o.style.display=on?"none":"block"; vaultForgot(false); $("#v-newpw").value=$("#v-newpw2").value=""; // 친 연결 코드와 새 비밀번호를 숨은 칸에 남기지 않는다
   $("#v-new-link").textContent=on?"있는 교실 열기":"새 교실 만들기"; $("#v-msg").textContent="";
   $("#v-title").textContent=on?"새 교실 만들기":"교실 열기";
 }
 async function vaultCreateClick(){
-  const name=$("#v-newname").value.trim(), pw=$("#v-newpw").value, msg=$("#v-msg");
+  const name=$("#v-newname").value.trim(), pin=pinNorm($("#v-newpw").value), msg=$("#v-msg");
   if(!name||name.includes(":")){msg.textContent="교실 이름을 적어 주세요(「:」는 쓸 수 없습니다).";return;}
-  if(pw.length<6){msg.textContent="비밀번호는 6자 이상이어야 합니다.";return;}
-  if(pw!==$("#v-newpw2").value){msg.textContent="비밀번호 두 칸이 서로 다릅니다.";return;}
+  if(!pin){msg.textContent=PIN_RULE;return;}
+  if(pin!==pinNorm($("#v-newpw2").value)){msg.textContent="비밀번호 두 칸이 서로 다릅니다.";return;}
   const btn=$("#v-create-btn"); if(btn.disabled)return; btn.disabled=true; // 일하는 동안 두 번 누르지 않게(Enter 칸도 여기로 온다)
-  try{ await vaultCreate(name,pw); }catch(e){ msg.textContent=e.message; return; }finally{ btn.disabled=false; }
-  $("#v-newname").value=$("#v-newpw").value=$("#v-newpw2").value=""; showList();
+  try{ await vaultCreate(name,pin); }catch(e){ msg.textContent=e.message; return; }finally{ btn.disabled=false; }
+  $("#v-newname").value=$("#v-newpw").value=$("#v-newpw2").value=""; await showList(); codeShow();
 }
 async function vaultOpenClick(){
   const cls=$("#v-class").value, pw=$("#v-pw").value, msg=$("#v-msg"), btn=$("#v-open-btn"); if(!cls||btn.disabled)return;
   msg.textContent="여는 중…"; btn.disabled=true;
-  try{ if(!(await vaultOpen(cls,pw))){ msg.textContent="비밀번호가 맞지 않습니다.\n비밀번호는 되살릴 수 없습니다. 잊었다면 「이 교실 지우기」 뒤, 받아 둔 작업 파일(.json)이나 기억하는 비밀번호의 백업으로 다시 시작해야 합니다."; $("#v-pw").select(); return; } }
+  try{
+    let wait=await vaultWait(cls);
+    if(!wait&&!(await vaultOpen(cls,pw))){
+      wait=await vaultWait(cls); // 방금 틀린 것이 다섯 번째일 수 있다
+      if(!wait){ const c=await kvGet("class:"+cls);
+        msg.textContent=c&&c.ver===2?"비밀번호가 맞지 않습니다.":"비밀번호가 맞지 않습니다.\n비밀번호는 되살릴 수 없습니다. 잊었다면 「이 교실 지우기」 뒤, 받아 둔 작업 파일(.json)이나 기억하는 비밀번호의 백업으로 다시 시작해야 합니다."; $("#v-pw").select(); return; }
+    }
+    if(wait){ msg.textContent=`여러 번 틀려서 잠시 멈췄습니다. ${wait}초 뒤에 다시 해 주세요.`; $("#v-pw").select(); return; }
+  }
   catch(e){ console.error(e); msg.textContent="교실을 열지 못했습니다: "+((e&&e.message)||"저장소 오류"); return; }
   finally{ btn.disabled=false; }
   $("#v-pw").value=""; msg.textContent=""; showList();
 }
+async function vaultResetClick(){
+  const cls=$("#v-class").value, pin=pinNorm($("#v-rpin").value), msg=$("#v-msg"), btn=$("#v-reset-btn"); if(!cls||btn.disabled)return;
+  if(!pin){msg.textContent=PIN_RULE;return;}
+  if(pin!==pinNorm($("#v-rpin2").value)){msg.textContent="비밀번호 두 칸이 서로 다릅니다.";return;}
+  msg.textContent="여는 중…"; btn.disabled=true;
+  try{ if(!(await vaultResetByCode(cls,$("#v-code").value,pin))){ msg.textContent="연결 코드가 맞지 않습니다."; return; } }
+  catch(e){ console.error(e); msg.textContent="비밀번호를 다시 정하지 못했습니다: "+((e&&e.message)||"저장소 오류"); return; }
+  finally{ btn.disabled=false; }
+  vaultForgot(false); msg.textContent=""; showList();
+}
+/* ----- v4.122 연결 코드 창 · 비밀번호 바꾸기 창 ----- */
+async function codeShow(){
+  const V=VAULT; if(!V)return;
+  try{ const code=await vaultCode(); if(VAULT!==V)return; // 읽는 사이 잠갔으면 띄우지 않는다
+    codeClear(); $("#code-txt").textContent=codeFmt(code); const d=$("#code-dlg"); if(!d.open)d.showModal(); }
+  catch(e){ console.error(e); toast("연결 코드를 보여 주지 못했어요: "+((e&&e.message)||"저장소 오류")); }
+}
+function codeClear(){ $("#code-txt").textContent=$("#code-msg").textContent=""; }
+function codeCopy(){ // file://에서는 clipboard가 막힐 수 있다 — 창 안의 글을 골라 복사한다
+  const el=$("#code-txt"), msg=$("#code-msg");
+  (navigator.clipboard?navigator.clipboard.writeText(el.textContent):Promise.reject()).then(()=>{msg.textContent="복사했어요";},()=>{
+    getSelection().selectAllChildren(el); msg.textContent=document.execCommand("copy")?"복사했어요":"복사에 실패했어요 — 드래그해서 복사해 주세요"; });
+}
+function codeSave(){ dl(new Blob([$("#code-txt").textContent+"\r\n"],{type:"text/plain"}),`IEP연결코드_${VAULT.cls.replace(/[\\\/:*?"<>|]/g,"")}.txt`); }
+async function codeKept(){
+  try{ await metaPatch(VAULT.cls,{codeKept:true},VAULT.stamp); }catch(e){ console.error(e); $("#code-msg").textContent="표시를 남기지 못했어요: "+((e&&e.message)||"저장소 오류"); return; }
+  $("#code-dlg").close();
+}
+function pinClear(){ $("#pin-new").value=$("#pin-new2").value=$("#pin-msg").textContent=""; }
+function pinOpen(){ pinClear(); $("#pin-old").style.display=VAULT.ver===1?"":"none"; $("#pin-dlg").showModal(); $("#pin-new").focus(); }
+async function pinChange(){
+  const pin=pinNorm($("#pin-new").value), msg=$("#pin-msg"), btn=$("#pin-ok"); if(btn.disabled)return;
+  if(!pin){msg.textContent=PIN_RULE;return;}
+  if(pin!==pinNorm($("#pin-new2").value)){msg.textContent="비밀번호 두 칸이 서로 다릅니다.";return;}
+  const V=VAULT, d=$("#pin-dlg"), say=t=>{ if(d.open)msg.textContent=t; else toast(t); }; let shut=false, r={ok:true}; // 창을 닫았으면 결과를 알림으로
+  d.addEventListener("close",()=>{shut=true;},{once:true});
+  btn.disabled=true; msg.textContent="바꾸는 중…";
+  try{ if(V.ver===1)r=await vaultMigrate(pin,()=>shut); else await vaultRepin(pin); }
+  catch(e){ if(e&&e.name==="Stopped")return say(e.message);
+    console.error(e); return say("비밀번호를 바꾸지 못했습니다: "+(e&&e.name==="QuotaExceededError"?"저장 공간이 모자랍니다. 지금 비밀번호를 그대로 쓰면 됩니다.":(e&&e.message)||"저장소 오류")); }
+  finally{ btn.disabled=false; }
+  if(!r.ok)return say(`열 수 없는 기록이 ${r.bad}건 있어 바꾸지 않았습니다. 목록에서 그 기록을 지운 뒤 다시 해 주세요.`+(r.names.length?" 열 수 없는 학생: "+r.names.map(n=>`「${n}」`).join(", "):""));
+  d.close(); toast("비밀번호를 바꿨어요");
+  if(V.ver===1&&VAULT&&VAULT.cls===V.cls&&!VAULT.sid)showList(); // 메뉴에 「연결 코드 보기」가 생긴다
+}
 async function vaultDeleteClick(){
   const cls=$("#v-class").value; if(!cls)return;
+  let was, same=false; try{ was=await kvGet("class:"+cls); }catch(e){ console.error(e); $("#v-msg").textContent="교실을 지우지 못했습니다: "+((e&&e.message)||"저장소 오류"); return; }
   const typed=prompt(`교실 「${cls}」과 그 안의 학생 기록을 모두 지웁니다. 되돌릴 수 없습니다.\n지우려면 교실 이름을 그대로 입력하세요.`);
   if(typed!==cls){ if(typed!==null)$("#v-msg").textContent="교실 이름이 달라 지우지 않았습니다."; return; }
-  try{ const keys=await vaultKeys(cls); await vTx("readwrite",s=>{keys.forEach(k=>s.delete(k));}); } // 한 번에 — 도중에 창을 닫아도 반쪽 교실이 남지 않는다
+  try{ await vTx("readwrite",s=>{ const c=s.get("class:"+cls), all=s.getAllKeys(); // 확인·찾기·지우기를 한 번의 쓰기로 — 반쪽 교실도, 그사이 더해진 학생도 남지 않는다
+    all.onsuccess=()=>{ if(!was||!c.result||vStamp(c.result)!==vStamp(was))return; same=true; all.result.filter(k=>ofClass(cls,k)).forEach(k=>s.delete(k)); };}); }
   catch(e){ console.error(e); $("#v-msg").textContent="교실을 지우지 못했습니다: "+((e&&e.message)||"저장소 오류"); return; }
-  showVault();
+  await showVault();
+  if(!same)$("#v-msg").textContent="이 교실이 다른 창에서 바뀌어 지우지 않았습니다. 확인하고 다시 해 주세요.";
 }
 /* ----- v4.74 학생 목록 ----- */
 async function showList(){
-  VAULT.sid=null; document.body.classList.remove("vault-on"); $("#stu-bar").style.display="none"; showOnly("view-list");
+  if(BK&&BK.V!==VAULT)bkClose(); // 교실이 바뀌었으면 견주던 백업은 그만둔다
+  VAULT.sid=VAULT.rid=null; document.body.classList.remove("vault-on"); $("#stu-bar").style.display="none"; showOnly("view-list");
   $("#list-body").innerHTML=""; // 앞 교실·앞 목록의 줄이 남지 않게
+  $("#l-code").style.display=VAULT.ver===2?"":"none"; // 예전 방식 교실에는 연결 코드가 없다
   $("#list-cls").textContent=VAULT.cls; $("#list-count").textContent=""; $("#list-new").style.display="none"; renderBackupNote();
-  const all=await stuList(), bad=all.filter(m=>m.bad);
+  let all; try{ all=await stuList(); }catch(e){ console.error(e); $("#list-body").innerHTML=`<p class="hint">${esc("학생 목록을 읽지 못했습니다: "+((e&&e.message)||"저장소 오류"))}</p><button type="button" class="btn small" onclick="showList()">다시 해 보기</button>`; return; } // 빈 목록은 학생이 없는 것처럼 보인다
+  const bad=all.filter(m=>m.bad);
   const L=all.filter(m=>!m.bad).sort((a,b)=>clsTag(a).localeCompare(clsTag(b),"ko",{numeric:true})||a.nick.localeCompare(b.nick,"ko")||a.updated-b.updated);
   const semTxt=m=>`${m.year} ${m.semMode==="year"?"1년":(m.semMode||"1")+"학기"}`.trim();
   const day=t=>{const d=new Date(t); return `${d.getMonth()+1}/${d.getDate()}`;};
@@ -863,7 +1187,7 @@ async function newStudentCreate(){
   if(rec.schoolForm)rec.schoolForm.name="올린 계획서"; if(rec.minutesForm)rec.minutesForm.name="올린 협의록";
   rec.ver=4;
   const id=newId(), btn=$("#n-create"); btn.disabled=true; // 일하는 동안 두 번 누르지 않게
-  try{ await stuPut(id,rec); }catch(e){ console.error(e); toast("학생을 저장하지 못했어요: "+((e&&e.message)||"저장소 오류")); return; }finally{ btn.disabled=false; }
+  try{ await stuPut(id,rec,VAULT,{expect:null}); }catch(e){ console.error(e); toast("학생을 저장하지 못했어요: "+((e&&e.message)||"저장소 오류")); return; }finally{ btn.disabled=false; }
   NEW_BASE=null; $("#list-new").style.display="none"; $("#n-nick").value=$("#n-ban").value="";
   openStudent(id);
 }
@@ -876,17 +1200,19 @@ async function openEval(id){ // v4.76: 카드의 「개별화 평가」 — 학�
   if(p.style.display!=="none")p.scrollIntoView({block:"start"});
 }
 async function openStudent(id){
-  let got; try{ got=await stuGet(id); }catch(e){ console.error(e); toast("이 학생 기록을 열지 못했어요"); return showList(); } // 풀리지 않는 본문
+  const V=VAULT, back=()=>{ if(VAULT&&!VAULT.sid)return showList(); }; // 읽는 사이 잠갔으면 그 화면 그대로
+  let got; try{ got=await stuGet(id); }catch(e){ if(VAULT!==V)return back(); console.error(e); toast("이 학생 기록을 열지 못했어요"); return showList(); } // 풀리지 않는 본문
+  if(VAULT!==V)return back(); // 읽는 사이 교실이 바뀌었다(숫자 비밀번호로 옮김) — 옛 열쇠로 읽은 기록을 새 교실에 얹지 않는다
   if(!got){toast("학생 기록을 찾지 못했어요");return showList();}
-  SAVE.loading=true; SAVE.failed=SAVE.held=false;                            // 펴는 동안에는 저장하지 않는다
+  SAVE.loading=true; SAVE.failed=SAVE.held=SAVE.stale=false;                            // 펴는 동안에는 저장하지 않는다
   try{
     resetWork(); applyWork(got.rec);
-    VAULT.sid=id; VAULT.updated=got.updated; document.body.classList.add("vault-on");
+    VAULT.sid=id; VAULT.updated=got.updated; VAULT.rid=got.rid; document.body.classList.add("vault-on");
     if(state.plans.length)goStep(9); else{ showOnly("view-1"); openManualStart(); renderNav(1); }
     renderStuBar("저장됨");
     SAVE.last=SAVE.want=JSON.stringify(collectWork(true)); // 기준은 저장소의 기록이 아니라 편 직후의 화면(펴고 다시 모으면 글자가 같다는 보장이 없다)
   }catch(e){ // 펴다 깨지면 반쯤 편 화면을 저장하지 않고(sid부터 비운다) 목록으로. 저장된 기록은 그대로 — 목록에서 지울 수 있다
-    console.error(e); VAULT.sid=null; SAVE.loading=false; resetWork(); toast("이 학생 기록을 열지 못했어요"); showList();
+    console.error(e); VAULT.sid=VAULT.rid=null; SAVE.loading=false; resetWork(); toast("이 학생 기록을 열지 못했어요"); showList();
   }finally{ SAVE.loading=false; }
 }
 function renderStuBar(msg,bad){
@@ -906,13 +1232,15 @@ async function leaveStudent(){ // 학생을 떠나기 전: 만들던 교과를 �
 async function backToList(){ if(!(await leaveStudent()))return; resetWork(); showList(); }
 async function vaultLock(){ if(!(await leaveStudent()))return; resetWork(); showVault(); }
 async function deleteStudent(id){
-  const m=(await stuList()).find(x=>x.id===id);
+  let m; try{ m=(await stuList()).find(x=>x.id===id); }catch(e){ console.error(e); toast("지우지 못했어요: "+((e&&e.message)||"저장소 오류")); return; }
   if(!m||!confirm(m.bad?"열 수 없는 기록을 지울까요? 되돌릴 수 없습니다.":`「${stuLabel(m)}」 학생의 기록을 지울까요? 되돌릴 수 없습니다.`))return;
-  await stuDel(id); showList();
+  try{ await stuDel(id); }catch(e){ console.error(e); toast("지우지 못했어요: "+((e&&e.message)||"저장소 오류")); return; }
+  showList();
 }
 /* ----- v4.74 작업 파일(.json) — 다른 PC로 옮기거나 「저장하지 않고 쓰기」에서 열 때 ----- */
 async function exportStudent(id){
-  const g=await stuGet(id); if(!g)return;
+  let g; try{ g=await stuGet(id); }catch(e){ console.error(e); toast("작업 파일을 저장하지 못했어요: "+((e&&e.message)||"저장소 오류")); return; }
+  if(!g)return;
   dl(new Blob([JSON.stringify(g.rec,null,1)],{type:"application/json"}),`IEP작업파일_${fileTag(g.rec.profile||{})}_${APP_VER}.json`);
 }
 const isObj=o=>!!o&&typeof o==="object"&&!Array.isArray(o);
@@ -921,7 +1249,7 @@ const validEval=e=>e==null||(isObj(e)&&["sem","cls","room","writer"].every(k=>ty
   &&Array.isArray(e.rows)&&e.rows.every(r=>isObj(r)&&["subj","dom","goal","say","text"].every(k=>typeof r[k]==="string")&&EV_SUBJ.includes(r.subj)&&r.dom.length<=40&&!/[<>"']/.test(r.dom)&&[0,1,2,3].includes(r.level)&&(r.row==null||(Number.isInteger(r.row)&&r.row>=0))&&(r.edited==null||typeof r.edited==="boolean")&&(r.lines==null||(Array.isArray(r.lines)&&r.lines.every(x=>typeof x==="string")))&&(r.grade==null||["상","중","하"].includes(r.grade))&&(r.fb==null||(Array.isArray(r.fb)&&r.fb.every(x=>typeof x==="string")))&&(r.nx==null||(Array.isArray(r.nx)&&r.nx.every(x=>typeof x==="string")))&&(r.sem==null||r.sem==="1"||r.sem==="2")&&(r.area==null||r.area===""||(typeof r.area==="string"&&!!evRowNo(r.subj,r.area))))&&(e.three==null||typeof e.three==="boolean")&&(e.months==null||(isObj(e.months)&&Object.values(e.months).every(v=>Array.isArray(v)&&v.every(b=>isObj(b)&&typeof b.m==="string"&&Array.isArray(b.w)&&b.w.every(x=>typeof x==="string")))))&&(e.etc==null||(isObj(e.etc)&&Object.entries(e.etc).every(([k,v])=>/^[12]$/.test(k)&&typeof v==="string")))); // v4.87: etc = 마지막 줄 글 {학기: 글} — 글을 쓴 학기만
 function validWork(d){ // 이 앱이 쓴 작업 파일의 모양만(안쪽 칸의 형이 틀리면 목록·열기가 깨진다)
   const po=o=>o==null||isObj(o), im=d&&d.imported;
-  return isObj(d)&&d.app==="iep-wizard"&&isObj(d.profile)&&Object.values(d.profile).every(v=>v===null||["string","boolean","number"].includes(typeof v)) // 숫자는 가져올 때 글자로 바꾼다
+  return isObj(d)&&d.app==="iep-wizard"&&isObj(d.profile)&&Object.values(d.profile).every(v=>v===null||["string","boolean","number"].includes(typeof v)) // 숫자·참거짓은 가져올 때 글자로 바꾼다
     &&Array.isArray(d.plans)&&d.plans.every(p=>isObj(p)&&typeof p.subj==="string"&&p.subj&&!["__proto__","constructor","prototype"].includes(p.subj)&&Array.isArray(p.items)&&p.items.every(i=>isObj(i)&&(i.evalGrade==null||["상","중","하"].includes(i.evalGrade))&&(i.evalFb==null||(Array.isArray(i.evalFb)&&i.evalFb.every(x=>typeof x==="string")))&&(i.evalNx==null||(Array.isArray(i.evalNx)&&i.evalNx.every(x=>typeof x==="string")))&&(i.reach==null||typeof i.reach==="string")&&(i.evalLines==null||(Array.isArray(i.evalLines)&&i.evalLines.every(x=>typeof x==="string")))))
     &&[d.pool,d.schoolForm,d.minutesForm,im].every(po)&&(!im||(po(im.present)&&po(im.goals)))&&validEval(d.schoolEval)&&validPg(d.progress);
 }
@@ -930,7 +1258,7 @@ function importWorkFile(inp){
   const r=new FileReader();
   r.onload=()=>{ try{ const d=JSON.parse(r.result);
       if(!validWork(d))throw 0; // 작업 파일 모양이 아니면 거절(학생 id는 등록할 때 새로 만든다)
-      for(const k in d.profile)if(typeof d.profile[k]==="number")d.profile[k]=String(d.profile[k]); // 옛 파일의 숫자 값(화면을 펼 때 글자로 다룬다)
+      for(const k in d.profile)if(["number","boolean"].includes(typeof d.profile[k]))d.profile[k]=String(d.profile[k]); // 옛 파일의 숫자·참거짓 값(화면을 펼 때 글자로 다룬다)
       newStudentToggle(d); }
     catch(e){toast("이 도구로 저장한 작업 파일(.json)이 아니에요");} };
   r.readAsText(f);
@@ -957,75 +1285,233 @@ async function cloneStudent(id){
     const g=await stuGet(id); if(!g)return;
     const r=nextTermRecord(g.rec), p=r.profile;
     if(!confirm(`「${stuLabel(p)} · ${p.year||""} ${p.semMode}학기」 기록을 새로 만듭니다.\n지난 계획의 현행수준${p.semMode==="2"?"과 장기목표":""}를 이어받고, 교과 계획은 새로 씁니다. 지금 기록은 그대로 남습니다.`))return;
-    await stuPut(newId(),r);
+    await stuPut(newId(),r,VAULT,{expect:null});
   }catch(e){ console.error(e); toast("복제하지 못했어요: "+((e&&e.message)||"저장소 오류")); return; }
   showList();
 }
-/* ----- v4.74 전체 백업: 저장소 값(암호문) 그대로. 되돌린 뒤에도 백업할 때의 비밀번호로 연다 ----- */
-async function exportBackup(){
-  const cls=VAULT.cls, items={};
-  try{
-    for(const k of await vaultKeys(cls)){ if(k.startsWith("meta:"))continue; const v=await kvGet(k); if(v)items[k]=v; }
-    const d=new Date(), day=`${d.getFullYear()}${String(d.getMonth()+1).padStart(2,"0")}${String(d.getDate()).padStart(2,"0")}`;
-    dl(new Blob([JSON.stringify({app:"iep-vault",ver:1,cls,items})],{type:"application/json"}),`IEP백업_${cls.replace(/[\\\/:*?"<>|]/g,"")}_${day}.json`);
-    await kvPut("meta:"+cls,{lastBackup:Date.now()});
-  }catch(e){ console.error(e); toast("백업을 받지 못했어요: "+((e&&e.message)||"저장소 오류")); return; }
-  renderBackupNote();
+/* ----- v4.74 전체 백업: 저장소 값(암호문) 그대로. 예전 방식 교실은 ver:1 — 백업할 때의 비밀번호로 연다. 방식 2 교실은 ver:2(v4.122) — 숫자 비밀번호로 감싼 값을 빼서 연결 코드로만 열린다 ----- */
+async function backupFile(){ // 실패하면 던진다
+  const V=VAULT, cls=V.cls, all=await vSnap(cls), c=all["class:"+cls], items={}; if(!c||vStamp(c)!==V.stamp)throw vaultChanged();
+  for(const k in all){ if(!k.startsWith("stu:"))continue; const I="idx:"+k.slice(4), a=all[k]; // 목록 기록만 없거나 깨진 학생 — 학생 기록에서 다시 만든다(v4.121은 목록 기록이 없으면 되돌릴 때 건너뛴다)
+    try{ await vDec(V.key,all[I]); }catch(e){ try{ all[I]={...(await vEnc(V.key,stuMeta(await vDec(V.key,a)))),updated:a.updated,...(a.rid?{rid:a.rid}:{})}; }catch(e){ console.error(e); } } }
+  for(const k in all){ let v=all[k]; if(!v||k.startsWith("meta:"))continue;
+    if(c.ver===2){ if(k.startsWith("class:")){ const {salt,wrap,...pub}=v; v=pub; } }
+    else{ if(k.startsWith("del:"))continue; if(!k.startsWith("class:"))v={iv:v.iv,ct:v.ct,updated:v.updated}; } // 예전 방식 교실의 백업은 v4.121도 되돌릴 수 있는 꼴로(그 판은 모르는 칸이 든 기록을 건너뛴다)
+    items[k]=v; }
+  const d=new Date(), day=`${d.getFullYear()}${String(d.getMonth()+1).padStart(2,"0")}${String(d.getDate()).padStart(2,"0")}`;
+  dl(new Blob([JSON.stringify({app:"iep-vault",ver:c.ver===2?2:1,cls,items})],{type:"application/json"}),`IEP백업_${cls.replace(/[\\\/:*?"<>|]/g,"")}_${day}${c.ver===2?"":"_예전비밀번호"}.json`); // 같은 날 옮기기 전과 뒤에 받은 파일이 헷갈리지 않게
+  try{ await metaPatch(cls,{lastBackup:Date.now()},V.stamp); }catch(e){ console.error(e); } // 통째로 덮으면 보관 표시가 지워진다. 파일은 이미 건넸으니 날짜를 못 적어도 백업은 된 것이다
 }
-/* 백업 파일은 믿지 않는다: 이 앱이 쓴 모양(vaultCreate·stuPut)과 똑같은 것만 받고, 아니면 파일을 통째로 거절하거나(교실 정보) 그 학생만 건너뛴다 */
+async function exportBackup(){
+  const V=VAULT; let m;
+  try{ await backupFile(); }catch(e){ console.error(e); toast("백업을 받지 못했어요: "+((e&&e.message)||"저장소 오류")); return; }
+  renderBackupNote(); if(V.ver!==2)return;
+  try{ m=await kvGet("meta:"+V.cls); }catch(e){ console.error(e); } // 못 읽었으면 보관하지 않은 것으로 본다
+  if(VAULT===V&&!(m&&m.codeKept))codeShow(); // 이 백업은 코드가 있어야 새 컴퓨터에서 열린다
+}
+/* 백업 파일은 믿지 않는다: 이 앱이 쓴 모양(classNew·vaultCreate·stuPut)과 똑같은 것만 받고, 아니면 파일을 통째로 거절하거나(교실 정보) 그 기록만 건너뛰고 센다 */
 const bkB64=(s,n)=>typeof s==="string"&&/^[A-Za-z0-9+/]+={0,2}$/.test(s)&&s.length%4===0&&(!n||atob(s).length===n);
 const bkKeys=(o,ks)=>!!o&&typeof o==="object"&&!Array.isArray(o)&&Object.keys(o).sort().join()===ks;
-const bkNum=n=>typeof n==="number"&&isFinite(n);
+const bkNum=n=>typeof n==="number"&&n>=0&&n<=8.64e15;                                   // 시각 — Date가 담는 범위
+const bkId=s=>typeof s==="string"&&/^[A-Za-z0-9]{12}$/.test(s);                          // 학생 id·rid·cid
 const bkBox=o=>bkKeys(o,"ct,iv")&&bkB64(o.iv,12)&&bkB64(o.ct);                           // {iv,ct}
-const bkStu=o=>bkKeys(o,"ct,iv,updated")&&bkB64(o.iv,12)&&bkB64(o.ct)&&bkNum(o.updated); // stu:·idx: 값
-const bkClass=o=>bkKeys(o,"check,created,iter,salt")&&bkB64(o.salt,16)&&Number.isInteger(o.iter)&&o.iter>=310000&&o.iter<=2000000&&bkBox(o.check)&&bkNum(o.created);
+const bkStu=o=>(bkKeys(o,"ct,iv,updated")||(bkKeys(o,"ct,iv,rid,updated")&&bkId(o.rid)))&&bkB64(o.iv,12)&&bkB64(o.ct)&&bkNum(o.updated); // stu:·idx:·act: 값
+const bkDel=o=>bkKeys(o,"rid,updated")&&(bkId(o.rid)||(typeof o.rid==="string"&&/^u\d+$/.test(o.rid)))&&bkNum(o.updated); // 「u…」: rid가 없던 기록을 지운 표시(ridOf)
+const bkIter=n=>Number.isInteger(n)&&n>=310000&&n<=2000000;
+const bkClass=o=>bkKeys(o,"check,created,iter,salt")&&bkB64(o.salt,16)&&bkIter(o.iter)&&bkBox(o.check)&&bkNum(o.created);
+const bkClass2=o=>(bkKeys(o,"cid,codeBox,codeSalt,codeWrap,created,iter,ver")||(bkKeys(o,"cid,codeBox,codeSalt,codeWrap,created,iter,oldSalt,ver")&&bkB64(o.oldSalt,16)))
+  &&o.ver===2&&bkId(o.cid)&&bkB64(o.codeSalt,16)&&bkIter(o.iter)&&bkBox(o.codeWrap)&&bkBox(o.codeBox)&&bkNum(o.created);
+function bkParse(text){ // {cls,ver,head:교실 기록,stus:{id:{stu,idx — 없거나 꼴이 틀리면 없음}},act,dels:{id:삭제 표시},skip:알아볼 수 없어 건너뛴 수} 또는 null
+  let d; try{ d=JSON.parse(text); }catch(e){ return null; }
+  if(!bkKeys(d,"app,cls,items,ver")||d.app!=="iep-vault"||(d.ver!==1&&d.ver!==2)||!isObj(d.items))return null;
+  const cls=d.cls, it=d.items; if(typeof cls!=="string"||!cls||cls.length>20||cls.includes(":"))return null;
+  const head=it["class:"+cls]; if(!(d.ver===2?bkClass2(head):bkClass(head)))return null;
+  const stus={}, dels={}, lost=new Set(); let act=null;
+  for(const k of Object.keys(it)){ const a=k.split(":"), v=it[k]; if(k==="class:"+cls)continue;
+    if(k==="act:"+cls&&bkStu(v)){ act=v; continue; }
+    if(a.length===3&&a[1]===cls&&bkId(a[2])){ // 그 교실의 키만 보고, 12자 영숫자 id만 받는다(id는 목록의 onclick에 들어간다)
+      if(a[0]==="stu"||a[0]==="idx"){ (stus[a[2]]=stus[a[2]]||{})[a[0]]=v; continue; }
+      if(a[0]==="del"&&bkDel(v)){ dels[a[2]]=v; continue; } }
+    lost.add(k.replace(/^(stu|idx):/,"")); // 한 학생의 두 기록은 한 건으로 센다
+  }
+  let skip=lost.size;
+  for(const id of Object.keys(stus)){ if(!bkStu(stus[id].stu)){ delete stus[id]; skip++; } else if(!bkStu(stus[id].idx))delete stus[id].idx; } // 목록 기록은 학생 기록에서 다시 만들 수 있으니 없거나 틀려도 그 학생을 받는다
+  return {cls,ver:d.ver,head,stus,act,dels,skip};
+}
+const bkCanon=o=>JSON.stringify(o,(k,v)=>isObj(v)?Object.fromEntries(Object.entries(v).sort((a,b)=>a[0]<b[0]?-1:1)):v); // 칸의 차례는 다름으로 치지 않는다
+async function bkRec(key,v){ const rec=await vDec(key,v), p=isObj(rec)?rec.profile:0; // 백업의 학생 기록. 목록·이름표에 쓰는 칸이 글자가 아니면 열 수 없는 것으로 본다(validWork처럼 null은 빈 칸)
+  if(p!=null&&(!isObj(p)||["nick","grade","ban","year","semMode"].some(k=>p[k]!=null&&typeof p[k]!=="string")))throw new Error("학생 기록의 꼴이 아닙니다");
+  metaOk(stuMeta(rec)); return rec; }
+const actAny=a=>!!a&&Object.keys(a.terms).length>0;
+/* 열린 교실과 백업을 견준다(쓰지 않는다). srcKey: 백업을 푸는 열쇠. 견준 때의 rid를 담아 두어, 고르는 사이 바뀐 기록은 bkApply가 덮지 않는다.
+   add·gone·diff: {id,rec,updated}. gone은 이 교실에 삭제 표시가 있는 학생. diff에는 mine(이 기기의 기록 — 풀리지 않으면 null)·mineUpdated·mineRid도. bad: 건너뛰었거나 풀리지 않는 백업 기록 */
+async function bkPlan(bk,srcKey){
+  const V=VAULT, cls=bk.cls, now=await vSnap(cls), c=now["class:"+cls]; if(V.cls!==cls||!c||vStamp(c)!==V.stamp)throw vaultChanged();
+  const P={V,add:[],gone:[],diff:[],same:0,act:null,actVal:null,bad:bk.skip};
+  for(const id of Object.keys(bk.stus)){
+    const D=`del:${cls}:${id}`, a=now[`stu:${cls}:${id}`], x={id,updated:bk.stus[id].stu.updated}; let mine=null;
+    try{ x.rec=await bkRec(srcKey,bk.stus[id].stu); }catch(e){ console.error(e); P.bad++; continue; }
+    if(!a&&!now[`idx:${cls}:${id}`]){ if(now[D])P.gone.push({...x,delRid:ridOf(now[D])}); else P.add.push(x); continue; }
+    try{ const r=await vDec(V.key,a); metaOk(stuMeta(r)); mine=r; }catch(e){ console.error(e); } // 목록(stuList)이 여는 것이면 여기서도 연 것이다
+    if(mine&&bkCanon(mine)===bkCanon(x.rec))P.same++; else P.diff.push({...x,mine,mineUpdated:a?a.updated:0,mineRid:a?ridOf(a):null});
+  }
+  if(bk.act){ const a=now["act:"+cls]; let v=null, mine=null;
+    try{ v=actClean(await vDec(srcKey,bk.act)); }catch(e){ console.error(e); P.bad++; }
+    try{ if(a)mine=actClean(await vDec(V.key,a)); }catch(e){ console.error(e); } // 이 기기의 것이 풀리지 않으면 없는 것으로 본다(actRead와 같다)
+    if(actAny(v)&&bkCanon(v)!==bkCanon(mine)){ P.act=actAny(mine)?"diff":"add"; P.actVal=v; P.actUpdated=bk.act.updated; P.actRid=a?ridOf(a):null; } }
+  return P;
+}
+/* 고른 것을 한 번의 쓰기로. 돌려주는 값: 바꾼 학생 수. 새로 넣는 학생은 백업의 시각을 두고, 백업 것으로 바꾸거나 되살린 학생은 지금 고친 것으로 본다. stop: 쓰기 앞에서 물어, 참이면 그만둔다 */
+async function bkApply(plan,{picks={},revive=false,act="mine"}={},stop=()=>false){
+  const V=plan.V, cls=V.cls, now=Date.now(), put={}, del=[], expect={}; let n=0;
+  const set=async(x,updated,want)=>{ const S=`stu:${cls}:${x.id}`, I=`idx:${cls}:${x.id}`, D=`del:${cls}:${x.id}`, rid=newId();
+    put[S]={...(await vEnc(V.key,x.rec)),updated,rid}; put[I]={...(await vEnc(V.key,stuMeta(x.rec))),updated,rid}; del.push(D); n++;
+    want.forEach((r,i)=>{ if(r!==undefined)expect[[S,I,D][i]]=r; }); };
+  for(const x of plan.add)await set(x,x.updated,[null,null,null]); // 견준 뒤 다른 창이 더했거나 지웠으면 쓰지 않는다
+  if(revive)for(const x of plan.gone)await set(x,now,[null,null,x.delRid]);
+  for(const x of plan.diff)if(picks[x.id]==="backup")await set(x,now,[x.mineRid]);
+  const A="act:"+cls, add=plan.act==="add";
+  if(add||(plan.act==="diff"&&act==="backup")){ put[A]={...(await vEnc(V.key,plan.actVal)),updated:add?plan.actUpdated:now,rid:newId()}; expect[A]=plan.actRid; }
+  if(VAULT!==V||V.sid||stop())throw bkStopped();
+  if(Object.keys(put).length)await vWrite(V,{put,del,expect});
+  if(put[A]&&VAULT===V)ACTS=plan.actVal;
+  return n;
+}
+function bkStopped(){const e=new Error("백업을 되돌리지 않았어요"); e.name="Stopped"; return e;}
+/* 이 기기에 없는 교실을 백업에서 만든다 — 교실·학생·목록·삭제 표시를 한 번의 쓰기로 */
+async function bkCreateOld(bk){ // 예전 방식: 비밀번호를 모르니 받은 암호문 그대로 넣는다
+  const put={}, cls=bk.cls; for(const id of Object.keys(bk.stus)){ put[`stu:${cls}:${id}`]=bk.stus[id].stu; if(bk.stus[id].idx)put[`idx:${cls}:${id}`]=bk.stus[id].idx; }
+  if(bk.act)put["act:"+cls]=bk.act;
+  for(const id of Object.keys(bk.dels))if(!bk.stus[id])put[`del:${cls}:${id}`]=bk.dels[id];
+  const left=await classLeft(cls), n=Object.keys(bk.stus).filter(id=>{const a=left[`stu:${cls}:${id}`], b=bk.stus[id].stu; return a&&(a.iv!==b.iv||a.ct!==b.ct);}).length; // 백업에 없는 학생은 그대로 남는다
+  if(n&&!confirm(`지운 교실이 남긴 학생 기록 가운데 ${n}건이 백업과 다릅니다. 계속하면 백업 것으로 바뀝니다. 계속할까요?`))throw bkStopped();
+  await classAdd(cls,bk.head,put,left,true); return {n:Object.keys(bk.stus).length,act:!!bk.act,bad:bk.skip};
+}
+async function bkCreate(bk,code,pin,stop=()=>false){ // 방식 2: 연결 코드로 자료 열쇠를 꺼내 새 비밀번호로 감싼다. 코드가 틀리면 null
+  const h=bk.head, cls=bk.cls, n=codeNorm(code), p=pinNorm(pin); if(!p)throw new Error(PIN_RULE);
+  const dek=n&&await dekUnwrap(n,h.codeSalt,h.iter,h.codeWrap); if(!dek)return null;
+  let codeBox=h.codeBox; try{ if(await vDec(dek,codeBox)!==n)throw new Error("다른 코드"); }catch(e){ codeBox=await vEnc(dek,n); } // 깨졌으면 방금 친 코드로 — 「연결 코드 보기」가 되게
+  const w=await dekWrap(p,dek,h.iter), c={...h,codeBox,salt:w.salt,wrap:w.box}, put={["meta:"+cls]:{codeKept:true}}; let acts={ver:1,terms:{}}, num=0, bad=bk.skip; // 방금 코드를 쳤으니 보관한 것이다
+  for(const id of Object.keys(bk.stus)){ const v=bk.stus[id].stu, rid=newId();
+    try{ const b=await vEnc(dek,stuMeta(await bkRec(dek,v))); put[`stu:${cls}:${id}`]={...v,rid}; put[`idx:${cls}:${id}`]={...b,updated:v.updated,rid}; num++; }catch(e){ console.error(e); bad++; } }
+  if(bk.act)try{ acts=actClean(await vDec(dek,bk.act)); if(actAny(acts))put["act:"+cls]={...bk.act,rid:newId()}; }catch(e){ console.error(e); bad++; }
+  for(const id of Object.keys(bk.dels))if(!bk.stus[id])put[`del:${cls}:${id}`]=bk.dels[id];
+  if(stop())throw bkStopped();
+  await vBumpDb(); if(stop())throw bkStopped(); // 판을 올리며 기다리는 사이 창을 닫았을 수 있다
+  const left=await classLeft(cls); if(stop()||!leftAsk(cls,left)||stop())throw bkStopped();
+  await classAdd(cls,c,put,left);
+  return {V:{cls,key:dek,ver:2,stamp:vStamp(c),sid:null,updated:0,rid:null},acts,n:num,act:actAny(acts),bad};
+}
+/* ----- 되돌리는 화면: 파일 → (없는 교실이거나 따로 옮긴 교실이면 코드, 옮긴 교실의 예전 백업이면 예전 비밀번호) → 견주어 고르기 ----- */
+let BK=null; // 되돌리는 중인 일 {V:시작할 때 열린 교실,bk,apart:따로 옮긴 같은 교실의 백업,asked,plan} — 푼 기록이 들어 있어 창을 닫거나 잠그면 비운다
+const bkWhy=e=>e&&e.name==="QuotaExceededError"?"저장 공간이 모자랍니다.":(e&&e.message)||"저장소 오류";
+const bkBad=n=>n?`백업에서 열 수 없는 기록 ${n}건은 넣지 못합니다.`:"";
+function bkSaid(r){ const t=`백업을 되돌렸어요 — 학생 ${r.n}명`+(r.act?" · 체험활동 목록":"")+(r.bad?` (알아볼 수 없는 기록 ${r.bad}건은 건너뜀)`:""); toast(t); if(r.bad)alert(t); } // 빠진 것이 있으면 닫을 때까지 남는 알림으로도
+function bkInClear(){ $("#bk-code").value=$("#bk-pin").value=$("#bk-pin2").value=$("#bk-pw").value=$("#bk-in-msg").textContent=""; }
+function bkDlgClear(){ $("#bk-rows").innerHTML=$("#bk-sum").textContent=$("#bk-ttl").textContent=$("#bk-msg").textContent=""; $("#bk-revive").checked=false; }
+function bkClose(){ BK=null; $("#bk-in").close(); $("#bk-dlg").close(); bkInClear(); bkDlgClear(); }
 function restoreBackup(inp){
   const f=inp.files[0]; inp.value=""; if(!f)return;
-  const r=new FileReader();
-  r.onload=async()=>{
-    if(VAULT&&VAULT.sid)return toast("학생을 닫은 뒤 다시 되돌려 주세요"); // 큰 파일을 읽는 사이 학생을 열었으면 — 저장 없이 밀어내지 않는다
-    let d,cls; const bad=()=>toast("이 도구의 백업 파일(.json)이 아니에요");
-    try{ d=JSON.parse(r.result); cls=d&&d.cls; }catch(e){return bad();}
-    if(!d||d.app!=="iep-vault"||typeof cls!=="string"||!cls||cls.length>20||cls.includes(":")||!d.items||typeof d.items!=="object"||Array.isArray(d.items)||!bkClass(d.items["class:"+cls]))return bad();
-    try{
-      const mine=await kvGet("class:"+cls), cf=d.items["class:"+cls];
-      if(mine&&mine.salt!==cf.salt){alert(`이 PC에 이름이 같은 다른 교실 「${cls}」이 있어 되돌리지 않았습니다.`);return;}
-      const seen={}; // id → {stu,idx} — 그 교실의 키만 보고, 12자 영숫자 id만 받는다(id는 목록의 onclick에 들어간다)
-      for(const k of Object.keys(d.items)){
-        const a=k.split(":"); if(a.length!==3||a[1]!==cls||!/^[A-Za-z0-9]{12}$/.test(a[2])||(a[0]!=="stu"&&a[0]!=="idx"))continue;
-        (seen[a[2]]=seen[a[2]]||{})[a[0]]=d.items[k];
-      }
-      const put=[]; let over=0, skip=0;
-      for(const id of Object.keys(seen)){
-        const s=seen[id]; if(!bkStu(s.stu)||!bkStu(s.idx)){skip++;continue;} // 한쪽만 있거나 모양이 다르면 그 학생은 건너뛴다
-        const cur=await kvGet(`stu:${cls}:${id}`); if(cur&&s.stu.updated<=(cur.updated||0))continue;
-        put.push(id); if(cur)over++;
-      }
-      const note=skip?` (알아볼 수 없는 기록 ${skip}건은 건너뜀)`:"";
-      let act=d.items["act:"+cls]; if(bkStu(act)){ const cur=await kvGet("act:"+cls); if(cur&&act.updated<=(cur.updated||0))act=null; } else act=null; // v4.88: 체험활동 목록 — 학생 기록과 같은 모양, 더 새것일 때만
-      if(!put.length&&!act&&mine){toast("백업이 지금 것보다 새롭지 않아 바꾼 것이 없어요"+note);return;}
-      if(mine&&!confirm(`교실 「${cls}」 백업에서 학생 ${put.length}명의 기록을 되돌립니다${over?` (이 PC의 ${over}명은 백업이 더 새것이라 덮어씁니다)`:""}. 계속할까요?`))return;
-      if(!mine)await kvPut("class:"+cls,cf);
-      for(const id of put){ const s=seen[id]; await vTx("readwrite",t=>{t.put(s.stu,`stu:${cls}:${id}`);t.put(s.idx,`idx:${cls}:${id}`);}); } // 한 학생의 두 기록은 한 번에
-      if(act)await kvPut("act:"+cls,act);
-      if(VAULT&&VAULT.cls===cls&&act)await actLoad();
-      toast(`백업을 되돌렸어요 — 학생 ${put.length}명`+(act?" · 체험활동 목록":"")+note);
-      if(VAULT&&VAULT.sid)return; // 쓰는 사이 학생을 열었으면 화면을 옮기지 않는다(그 학생의 예약 저장이 사라지지 않게)
-      if(VAULT&&VAULT.cls===cls)showList(); else if(!VAULT)showVault();
-    }catch(e){ console.error(e); toast("백업을 되돌리지 못했어요: "+((e&&e.message)||"저장소 오류")); }
-  };
-  r.readAsText(f);
+  const r=new FileReader(); r.onload=()=>bkStart(r.result); r.onerror=()=>toast("백업을 되돌리지 못했어요: 파일을 읽지 못했습니다"); r.readAsText(f);
+}
+async function bkStart(text){
+  if(VAULT&&VAULT.sid)return toast("학생을 닫은 뒤 다시 되돌려 주세요"); // 큰 파일을 읽는 사이 학생을 열었으면 — 저장 없이 밀어내지 않는다
+  const bk=bkParse(text); if(!bk)return toast("이 도구의 백업 파일(.json)이 아니에요");
+  const V=VAULT, job=BK={V,bk}, {cls,head:h}=bk, two=bk.ver===2;
+  try{
+    const c=await kvGet("class:"+cls); if(BK!==job)return;
+    if(!c){ if(two)return bkAsk(job); const r=await bkCreateOld(bk); BK=null; bkSaid(r); return bkShow(cls,vStamp(h)); }
+    BK=null; const mine2=c.ver===2, moved=!two&&mine2&&c.oldSalt===h.salt;
+    if(two&&!mine2&&h.oldSalt===c.salt)return alert("이 백업은 숫자 비밀번호로 바꾼 뒤의 것입니다. 이 교실을 「전체 백업 받기」로 받아 두고 지운 다음 되돌려 주세요. 그 뒤 받아 둔 백업도 되돌리면 두 기록을 견줄 수 있습니다.");
+    job.apart=two&&mine2&&vStamp(c)!==vStamp(h)&&!!h.oldSalt&&h.oldSalt===c.oldSalt; // 같은 예전 교실을 두 컴퓨터에서 따로 옮겼다 — 학생 id는 같고 자료 열쇠만 다르다
+    if(!moved&&!job.apart&&(two!==mine2||vStamp(c)!==vStamp(h)))return alert(`이 PC에 이름이 같은 다른 교실 「${cls}」이 있어 되돌리지 않았습니다.`);
+    if(!V||V.cls!==cls)return alert("교실을 연 뒤 「⋯ → 백업 되돌리기」를 눌러 주세요.");
+    BK=job; if(moved||job.apart)bkAsk(job); else await bkCompare(job,V.key);
+  }catch(e){ if(BK===job)BK=null; if(e&&e.name==="Stopped")return toast(e.message); console.error(e); toast("백업을 되돌리지 못했어요: "+bkWhy(e)); }
+}
+function bkAsk(job){ // 방식 2의 백업이면 연결 코드와 새 비밀번호를(따로 옮긴 교실이면 코드만), 옮기기 전의 백업이면 예전 비밀번호를 묻는다
+  const two=job.bk.ver===2; job.asked=true; bkInClear(); $("#bk-in-ttl").textContent=`백업 되돌리기 — ${job.bk.cls}`;
+  $("#bk-in-why").textContent=job.apart?"이 교실과 따로 숫자 비밀번호로 바꾼 교실의 백업입니다. 그 교실의 연결 코드를 넣으면 견줄 수 있습니다.":"이 기기에 없는 교실입니다. 그 교실의 연결 코드를 넣고, 이 기기에서 쓸 비밀번호를 정해 주세요.";
+  $("#bk-in-pins").style.display=job.apart?"none":""; $("#bk-in-new").style.display=two?"":"none"; $("#bk-in-old").style.display=two?"none":"";
+  $("#bk-in").showModal(); $(two?"#bk-code":"#bk-pw").focus();
+}
+async function bkAskGo(){
+  const job=BK, d=$("#bk-in"), msg=$("#bk-in-msg"), btn=$("#bk-in-ok"); if(!job||btn.disabled)return;
+  const {bk,V}=job, live=()=>BK===job&&d.open, pin=pinNorm($("#bk-pin").value);
+  if(bk.ver===2&&!job.apart){
+    if(!pin){msg.textContent=PIN_RULE;return;}
+    if(pin!==pinNorm($("#bk-pin2").value)){msg.textContent="비밀번호 두 칸이 서로 다릅니다.";return;}
+  }
+  msg.textContent="여는 중…"; btn.disabled=true;
+  try{
+    if(bk.ver!==2){ const key=await oldKey(bk.head,$("#bk-pw").value); if(!live())return; // 틀려도 세지 않는다 — 교실은 이미 열려 있다
+      if(!key){ msg.textContent="비밀번호가 맞지 않습니다."; $("#bk-pw").select(); return; }
+      return await bkCompare(job,key); }
+    if(job.apart){ const h=bk.head, n=codeNorm($("#bk-code").value), key=n&&await dekUnwrap(n,h.codeSalt,h.iter,h.codeWrap); if(!live())return; // 백업을 푸는 데만 쓴다 — 고른 기록은 이 교실의 열쇠로 잠근다
+      if(!key){ msg.textContent="연결 코드가 맞지 않습니다."; $("#bk-code").select(); return; }
+      return await bkCompare(job,key); }
+    const r=await bkCreate(bk,$("#bk-code").value,pin,()=>!live());
+    if(!r){ if(live())msg.textContent="연결 코드가 맞지 않습니다."; return; }
+    const shut=!live(); d.close(); bkSaid(r); bkShow(bk.cls,r.V.stamp,!shut&&VAULT===V?r:null);
+  }catch(e){ if(e&&e.name==="Stopped"){ if(live())msg.textContent=e.message; else toast(e.message); return; } // 묻는 말에 「취소」 — 창은 그대로 쓸 수 있다
+    console.error(e); const t="백업을 되돌리지 못했어요: "+bkWhy(e); if(live())msg.textContent=t; else toast(t); }
+  finally{ btn.disabled=false; }
+}
+async function bkShow(cls,stamp,next){ // 새로 넣은 교실을 화면에. next: 코드로 연 교실. 다른 교실을 보고 있거나 저장하지 않고 쓰는 중이면 화면을 옮기지 않는다
+  if(VAULT?VAULT.sid||VAULT.cls!==cls:$("#view-vault").style.display==="none")return;
+  if(next){ VAULT=next.V; ACTS=next.acts; return showList(); }
+  if(VAULT&&VAULT.stamp===stamp){ try{ await actLoad(); }catch(e){ console.error(e); return showVault(); } return showList(); } // 연 채로 다른 창에서 지워졌던 교실
+  showVault();
+}
+async function bkCompare(job,key){
+  const P=await bkPlan(job.bk,key), ask=$("#bk-in"), d=$("#bk-dlg"); if(BK!==job||(job.asked&&!ask.open))return; // 견주는 사이 잠갔거나 창을 닫았다
+  const end=t=>{ BK=null; ask.close(); toast(t); };
+  if(P.V.sid)return end("학생을 닫은 뒤 다시 되돌려 주세요"); // 견주는 사이 학생을 열었다
+  if(!P.add.length&&!P.gone.length&&!P.diff.length&&!P.act)return end([P.bad&&!P.same?"백업의 기록을 열 수 없어 바꾼 것이 없어요":"백업과 지금 내용이 같아 바꾼 것이 없어요",bkBad(P.bad)].filter(Boolean).join(". "));
+  job.plan=P; bkDlgClear(); $("#bk-ttl").textContent=`백업 되돌리기 — ${job.bk.cls}`;
+  const show=(id,t)=>{ const e=$(id); e.style.display=t?"":"none"; return e; }, diff=P.diff.length||P.act==="diff";
+  const sum=[P.add.length&&`새로 넣을 학생 ${P.add.length}명`,P.same&&`같은 학생 ${P.same}명`,P.act==="add"&&"체험활동 문장 목록도 넣음"].filter(Boolean).join(" · ");
+  show("#bk-sum",sum).textContent=sum;
+  show("#bk-revive-row",P.gone.length); $("#bk-revive-txt").textContent=`지운 학생 ${P.gone.length}명도 되살리기`;
+  show("#bk-diff",P.diff.length).textContent=`내용이 다른 학생 ${P.diff.length}명`;
+  show("#bk-warn",diff); show("#bk-bad",P.bad).textContent=bkBad(P.bad);
+  const Y=new Date().getFullYear(), two=n=>String(n).padStart(2,"0"), at=t=>{const x=new Date(t); return `${x.getFullYear()===Y?"":x.getFullYear()+"/"}${x.getMonth()+1}/${x.getDate()} ${two(x.getHours())}:${two(x.getMinutes())}`;};
+  const term=m=>`${m.year} ${m.semMode==="year"?"1년":(m.semMode||"1")+"학기"}`.trim();
+  const row=(id,name,sub,mine,...bak)=>`<div class="bk-row" role="radiogroup" aria-labelledby="bk-n-${id}"><div class="bk-name" id="bk-n-${id}"><b>${esc(name)}</b>${sub?` <span>${esc(sub)}</span>`:""}</div>`
+    +[["mine","이 기기 것",[mine]],["backup","백업 것",bak]].map(([v,t,s],i)=>`<label><input type="radio" name="bk-${id}" value="${v}"${i?"":" checked"}><span>${t}${s.map(x=>x?`<small>${esc(x)}</small>`:"").join("")}</span></label>`).join("")+`</div>`;
+  $("#bk-rows").innerHTML=P.diff.map(x=>{ const b=stuMeta(x.rec), m=x.mine?stuMeta(x.mine):b, full=m=>stuLabel(m)+" "+term(m); // 다음 학기로 복제한 학생은 이름표가 같다 — 학기를 함께 보인다
+    return row(x.id,stuLabel(m),term(m),x.mine?at(x.mineUpdated):"열 수 없는 기록",at(x.updated),full(b)!==full(m)&&full(b)); }) // 백업의 이름표가 다르면 그쪽에도 보인다
+    .join("")
+    +(P.act==="diff"?row("act","체험활동 문장 목록","","",""):"");
+  ask.close(); d.showModal();
+}
+async function bkGo(){
+  const job=BK, d=$("#bk-dlg"), btn=$("#bk-ok"), msg=$("#bk-msg"); if(!job||!job.plan||btn.disabled)return;
+  const P=job.plan, V=P.V, pick=id=>{const e=d.querySelector(`input[name="bk-${id}"]:checked`); return e?e.value:"mine";};
+  const picks=Object.fromEntries(P.diff.map(x=>[x.id,pick(x.id)])), revive=$("#bk-revive").checked, act=pick("act"); let n;
+  btn.disabled=true; msg.textContent="되돌리는 중…";
+  try{ n=await bkApply(P,{picks,revive,act},()=>BK!==job||!d.open); }
+  catch(e){ const k=e&&e.name; if(k!=="Stopped")console.error(e);
+    if(d.open&&BK===job&&!["RidMismatch","VaultChanged","Stopped"].includes(k)){ msg.textContent="백업을 되돌리지 못했어요: "+bkWhy(e); return; } // 바뀐 것이 없으니 고른 채로 다시 해 볼 수 있다
+    d.close(); toast(k==="RidMismatch"?"비교하는 사이 기록이 바뀌었습니다. 다시 비교해 주세요.":k==="Stopped"?e.message:"백업을 되돌리지 못했어요: "+bkWhy(e));
+    if(VAULT===V&&!V.sid)showList(); return; }
+  finally{ btn.disabled=false; }
+  const acted=P.act==="add"||(P.act==="diff"&&act==="backup");
+  d.close(); toast((n||acted?`백업을 되돌렸어요 — 학생 ${n}명`+(acted?" · 체험활동 목록":""):"고른 것이 없어 바꾼 것이 없어요")+(P.bad?". "+bkBad(P.bad):""));
+  if(VAULT!==V)return;
+  if(!V.sid)return showList();
+  if(picks[V.sid]==="backup"){ clearTimeout(SAVE.timer); SAVE.timer=null; openStudent(V.sid); } // 쓰는 짧은 사이에 연 학생 — 되돌리기 전의 화면이 되돌린 기록을 덮지 않게 다시 편다. 다른 학생이면 그 화면에 둔다
 }
 async function renderBackupNote(){
-  if(!VAULT)return; const m=await kvGet("meta:"+VAULT.cls), el=$("#list-backup-note");
+  if(!VAULT)return; const el=$("#list-backup-note"); let m; try{ m=await kvGet("meta:"+VAULT.cls); }catch(e){ console.error(e); el.textContent=""; return; }
   const n=m&&m.lastBackup?Math.floor((Date.now()-m.lastBackup)/864e5):null;
   el.textContent=n===null?"아직 백업을 받은 적이 없습니다. 브라우저 데이터를 지우면 교실도 지워지니 「전체 백업 받기」로 파일을 받아 두세요.":`마지막 백업 ${n?n+"일 전":"오늘"}`;
   el.style.color=(n===null||n>30)?"var(--bad)":"";
 }
 
 /* ----- v4.74 자동 저장: 예약할 때의 학생에게만, 한 번에 하나씩 ----- */
-const SAVE={timer:null,sid:null,loading:false,failed:false,busy:Promise.resolve(),last:null,want:null,held:false,bar:["저장됨"]}; // failed: 지금 열린 학생의 마지막 저장이 되지 않았다
-// last: 마지막으로 저장에 성공한(또는 연 직후의) 화면 기록 글. want: 마지막으로 줄 세운 글(실패·거절하면 last로 되돌린다) — 화면이 want와 같으면 쓰지 않는다. held: 다른 창이 더 새것이라 덮어쓰기를 거절함 — 이 학생은 더 저장하지 않는다. bar: 「저장 중…」 앞의 막대 글
+const SAVE={timer:null,sid:null,loading:false,failed:false,busy:Promise.resolve(),run:0,last:null,want:null,held:false,stale:false,bar:["저장됨"]}; // failed: 지금 열린 학생의 마지막 저장이 되지 않았다. run: 쓰고 있거나 줄 서 있는 저장의 수(창을 닫을 때 묻는다)
+// last: 마지막으로 저장에 성공한(또는 연 직후의) 화면 기록 글. want: 마지막으로 줄 세운 글(실패·거절하면 last로 되돌린다) — 화면이 want와 같으면 쓰지 않는다. held: 다른 창이 더 새것이라 덮어쓰기를 거절함 — 이 학생은 더 저장하지 않는다. stale: 교실이 바뀌어 이 창에서는 저장할 수 없다 — 고친 것을 되돌려도 경보를 내리지 않는다. bar: 「저장 중…」 앞의 막대 글
 function saveSoon(){
   if(!(VAULT&&VAULT.sid)||SAVE.loading||SAVE.held)return;
   clearTimeout(SAVE.timer); SAVE.sid=VAULT.sid; renderStuBar("저장 중…");
@@ -1037,24 +1523,30 @@ function saveNow(sid){
   if(!(VAULT&&VAULT.sid)||SAVE.loading||SAVE.held)return SAVE.busy;
   const V=VAULT, id=V.sid, txt=JSON.stringify(collectWork(true)); // 지금 화면 = 이 학생(여기까지 동기)
   if(txt===SAVE.want){ // 바뀐 것이 없으면(마지막으로 줄 세운 글과 같으면) 쓰지 않는다 — 낡은 창이 누르기만 해도 다른 창의 새 작업을 덮어쓰지 않게
-    if(txt===SAVE.last&&SAVE.failed){SAVE.failed=false; renderStuBar("저장됨");} else renderStuBar(...SAVE.bar); // 실패 뒤 마지막 성공 저장과 같은 글로 되돌렸으면 경보를 내린다(held면 위에서 이미 끝났다)
+    if(txt===SAVE.last&&SAVE.failed&&!SAVE.stale){SAVE.failed=false; renderStuBar("저장됨");} else renderStuBar(...SAVE.bar); // 실패 뒤 마지막 성공 저장과 같은 글로 되돌렸으면 경보를 내린다(held면 위에서 이미 끝났다)
     return SAVE.busy;
   }
   SAVE.want=txt;
   const rec=JSON.parse(txt), mine=()=>VAULT===V&&V.sid===id, undo=()=>{ if(SAVE.want===txt)SAVE.want=SAVE.last; }; // 실패·거절한 글이 줄 세운 글로 남지 않게(다음 저장이 다시 쓴다)
+  SAVE.run++;
   return SAVE.busy=SAVE.busy.then(async()=>{
     if(SAVE.held&&mine()){undo();return;} // 줄 서 있는 사이 앞 저장에서 덮어쓰기를 거절했으면 다시 묻지 않는다
     try{
-      const cur=await kvGet(`stu:${V.cls}:${id}`);
-      if(cur&&cur.updated>V.updated&&!confirm("다른 창에서 이 학생을 더 나중에 저장했습니다. 지금 화면의 내용으로 덮어쓸까요?")){ if(mine()){SAVE.failed=SAVE.held=true; undo(); renderStuBar("저장하지 않음 — 다른 창이 더 새것입니다",true);} return; }
-      const u=await stuPut(id,rec,V); V.updated=u;
+      let u;
+      try{ u=await stuPut(id,rec,V,{expect:V.rid}); }
+      catch(e){ if(!e||e.name!=="RidMismatch")throw e; // 다른 창이 먼저 저장했거나 지웠다
+        const gone=!(await kvGet(`stu:${V.cls}:${id}`));
+        if(!confirm(gone?"다른 창에서 이 학생을 지웠습니다. 지금 화면의 내용으로 다시 저장할까요?":"다른 창에서 이 학생을 더 나중에 저장했습니다. 지금 화면의 내용으로 덮어쓸까요?")){
+          if(mine()){SAVE.failed=SAVE.held=true; undo(); renderStuBar(gone?"저장하지 않음 — 다른 창에서 지운 학생입니다":"저장하지 않음 — 다른 창이 더 새것입니다",true);} return; }
+        const cur=await kvGet(`stu:${V.cls}:${id}`); u=await stuPut(id,rec,V,{expect:cur?ridOf(cur):null}); } // 이것도 어긋나면 되풀이하지 않고 저장 실패로 둔다
+      V.updated=u;
       if(mine()){SAVE.failed=false; SAVE.last=txt; const d=new Date(u); renderStuBar(`저장됨 ${String(d.getHours()).padStart(2,"0")}:${String(d.getMinutes()).padStart(2,"0")}`);}
-    }catch(e){ console.error(e); if(mine()){SAVE.failed=true; undo(); renderStuBar("저장하지 못했어요 — 「작업 파일 저장(.json)」으로 받아 두세요",true);} }
-  });
+    }catch(e){ console.error(e); if(mine()){const ch=!!e&&e.name==="VaultChanged"; SAVE.failed=true; if(ch)SAVE.stale=true; undo(); renderStuBar(ch?e.message:"저장하지 못했어요 — 「작업 파일 저장(.json)」으로 받아 두세요",true);} }
+  }).finally(()=>{SAVE.run--;});
 }
 ["input","change","click"].forEach(ev=>document.querySelector(".wrap").addEventListener(ev,e=>{ if(!e.target.closest("#view-vault,#view-list,#stu-bar"))saveSoon(); }));
 document.addEventListener("visibilitychange",()=>{ if(document.hidden)saveNow(); });
-window.addEventListener("beforeunload",e=>{ if(VAULT&&VAULT.sid&&(state.subj||SAVE.timer||SAVE.failed)){e.preventDefault(); e.returnValue="";} }); // 만들던 교과가 있으면 닫기 전에 브라우저가 묻는다
+window.addEventListener("beforeunload",e=>{ if(SAVE.run||(VAULT&&VAULT.sid&&(state.subj||SAVE.timer||SAVE.failed))){e.preventDefault(); e.returnValue="";} }); // 만들던 교과가 있거나 저장이 끝나지 않았으면 닫기 전에 브라우저가 묻는다
 
 /* ================= 공통 ================= */
 const $ = s => document.querySelector(s);
@@ -3332,7 +3824,7 @@ async function makeMinutes(){
     put(/^특수학급교사의견/,goals);
     if(p.parent)put(/^학부모의견/,p.parent);
     fixTerms(doc,yr,sem,true);
-    dl(await hwpxBlob(zip,doc),`개별화교육지원팀협의록_${fileTag(p)}_${sem}학기_v4.121.hwpx`);
+    dl(await hwpxBlob(zip,doc),`개별화교육지원팀협의록_${fileTag(p)}_${sem}학기_v4.122.hwpx`);
     toast("협의록 hwpx 생성 완료 — 관련서비스·생활지도 등 나머지 칸은 한글에서 확인·수정해 주세요");
   }catch(e){console.error(e);toast("협의록 생성 중 오류: "+e.message);}
 }
@@ -3363,7 +3855,7 @@ async function makeHwpx(mode){
     if(school&&!(await showFillReport(rep,S,SCHOOL_FORM.name))){toast("내려받기를 취소했어요");return;}
     if(school)fixTerms(doc,(p.year.match(/\d{4}/)||["2026"])[0],sem,true); // 제목·표 안의 학년도·학기 표기
     const blob=await hwpxBlob(zip,doc);
-    dl(blob, `${school?"우리학교양식_":""}개별화교육계획_${fileTag(p)}_${$("#h-sem").value}학기_v4.121.hwpx`);
+    dl(blob, `${school?"우리학교양식_":""}개별화교육계획_${fileTag(p)}_${$("#h-sem").value}학기_v4.122.hwpx`);
     toast(school&&rep.manual.length?`hwpx 생성 완료 — 손볼 곳 ${rep.manual.length}건: ${rep.manual.slice(0,3).join(" / ")}${rep.manual.length>3?" 등":""} (한글에서 확인해 주세요)`:"hwpx 생성 완료! 한글에서 열어 확인해 주세요");
   }catch(e){console.error(e);toast("생성 중 오류: "+e.message);}
 }
@@ -3667,7 +4159,7 @@ async function makeEvalHwpx(src){ // src(v4.79): 올린 계획서로 평가가 �
     });
     if(!filled&&!etc){toast("성취 수준을 먼저 평가해 주세요 (평어가 없습니다)");return;}
     evalFit(doc,t1); // v4.91: 마지막 행의 높이를 쪽에 남는 자리에 맞춘다
-    dl(await hwpxBlob(zip,doc), `개별화교육평가서_${fileTag(p)}_${sem}학기_v4.121.hwpx`);
+    dl(await hwpxBlob(zip,doc), `개별화교육평가서_${fileTag(p)}_${sem}학기_v4.122.hwpx`);
     toast(`평가서 생성 완료 (${filled}개 영역${etc?" · "+evEtcName(sem):""}) — 한글에서 열어 확인해 주세요`);
   }catch(e){console.error(e);toast("생성 중 오류: "+e.message);}
 }
@@ -4103,7 +4595,7 @@ async function evalMarkMake(){
     if(!want.size){toast("이 양식은 평가 칸을 찾지 못했어요");return;}
     want.forEach((v,key)=>{ const [t,c,r]=key.split(",").map(Number), tb=tblOf(doc,t); if(cellText(tb,c,r)!==v)setCell(doc,tb,c,r,v); }); // 글이 같은 칸은 쓰지 않는다(그 밖의 칸은 건드리지 않는다)
     if([...want].some(([key,v])=>{const [t,c,r]=key.split(",").map(Number); return cellText(tblOf(doc,t),c,r)!==v;})){toast("이 양식의 평가 칸에는 표시를 쓸 수 없어요");return;} // 되읽어 확인
-    dl(await hwpxBlob(zip,doc),`개별화교육계획_평가표시_${tag}_${sem}학기_v4.121.hwpx`);
+    dl(await hwpxBlob(zip,doc),`개별화교육계획_평가표시_${tag}_${sem}학기_v4.122.hwpx`);
     toast("○ 표시한 계획서를 만들었어요 — 한글에서 열어 확인해 주세요");
   }catch(e){ console.error(e); toast("만드는 중 오류: "+e.message); }
 }
